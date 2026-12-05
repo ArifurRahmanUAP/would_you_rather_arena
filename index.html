@@ -8,15 +8,14 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Would You Rather Arena">
 <meta property="og:description" content="Which is more like you? Answer 12 quick questions about your nature and see if you match everyone else.">
-<!-- After publishing, change this to your full GitHub Pages address so Facebook shows the picture -->
 <meta property="og:image" content="https://arifurrahmanuap.github.io/would_you_rather_arena/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='16' height='32' fill='%23ff4f6d'/%3E%3Crect x='16' width='16' height='32' fill='%231aa6b7'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:wght@400;500;700&family=DM+Mono:wght@500&display=swap">
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
 <style>
-/* Layout: one question at a time; two giant tappable halves facing off around an "OR" coin; results fill each half like a meter */
 :root {
   --bg: #eef0f7;
   --ink: #171826;
@@ -32,6 +31,7 @@
   --display: "Bricolage Grotesque", "Space Grotesk", system-ui, sans-serif;
   --body: "DM Sans", system-ui, -apple-system, sans-serif;
   --mono: "DM Mono", ui-monospace, Menlo, monospace;
+  --success: #2fbf71;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -45,140 +45,622 @@
   --a: #ff6b85; --a-soft: #4a1d29; --b: #2cc4d6; --b-soft: #123c43; --coin: #f1f1f7; --coin-ink: #11121b;
   color-scheme: dark;
 }
+:root[data-theme="light"] {
+  --bg: #eef0f7; --ink: #171826; --muted: #5d6078; --line: #d6d9e8; --card: #ffffff;
+  --a: #ff4f6d; --a-soft: #ffd6de; --b: #1aa6b7; --b-soft: #c8eef2; --coin: #171826; --coin-ink: #ffffff;
+  color-scheme: light;
+}
+
 * { box-sizing: border-box; }
 html, body { margin: 0; }
 [hidden] { display: none !important; }
-body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 15px;
+  min-height: 100dvh;
+}
 
-.wrap { max-width: 980px; margin: 0 auto; padding-block: 28px 40px;
-  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
-  display: grid; gap: 22px; }
+.wrap {
+  max-width: 980px;
+  margin: 0 auto;
+  padding-block: 24px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid;
+  gap: 20px;
+}
 
-header { display: flex; justify-content: space-between; align-items: end; gap: 12px; flex-wrap: wrap; }
-h1 { margin: 0; font-family: var(--display); font-weight: 800; font-size: clamp(28px, 5vw, 44px); letter-spacing: -.02em; line-height: 1; text-wrap: balance; }
-h1 .a { color: var(--a); } h1 .b { color: var(--b); }
-.status { font-family: var(--mono); font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 8px; }
-.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
-.dot.live { background: #2fbf71; box-shadow: 0 0 0 4px color-mix(in srgb, #2fbf71 25%, transparent); }
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+h1 {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: clamp(26px, 5vw, 42px);
+  letter-spacing: -.02em;
+  line-height: 1;
+  text-wrap: balance;
+}
+h1 .a { color: var(--a); }
+h1 .b { color: var(--b); }
 
-.progress { display: flex; gap: 4px; }
-.progress span { flex: 1; height: 6px; border-radius: 3px; background: var(--line); }
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.status {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+.dot.live {
+  background: var(--success);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--success) 25%, transparent);
+}
+
+.theme-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  font-size: 16px;
+  transition: border-color .15s, transform .15s;
+}
+.theme-btn:hover { border-color: var(--ink); transform: scale(1.05); }
+.theme-btn:focus-visible { outline: 2px solid var(--a); outline-offset: 2px; }
+
+.progress {
+  display: flex;
+  gap: 4px;
+}
+.progress span {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--line);
+  transition: background .25s;
+}
 .progress span.done-a { background: var(--a); }
 .progress span.done-b { background: var(--b); }
-.progress span.now { outline: 2px solid var(--ink); outline-offset: 1px; }
+.progress span.now {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+}
 
-.qhead { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
-.qnum { font-family: var(--mono); font-size: 13px; color: var(--muted); letter-spacing: .06em; text-transform: uppercase; }
-.prompt { font-family: var(--display); font-weight: 600; font-size: clamp(20px, 3vw, 26px); margin: 0; }
+.qhead {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.qnum {
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--muted);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.prompt {
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: clamp(20px, 3vw, 26px);
+  margin: 0;
+}
 
-.arena { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.arena {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
 .opt {
-  position: relative; overflow: hidden; min-height: clamp(200px, 34vw, 320px);
-  border: 0; border-radius: 22px; cursor: pointer; text-align: left;
-  padding: 24px; display: flex; flex-direction: column; justify-content: space-between; gap: 16px;
-  color: #fff; font: inherit; isolation: isolate; min-width: 0;
-  transition: transform .15s ease, filter .2s;
+  position: relative;
+  overflow: hidden;
+  min-height: clamp(200px, 34vw, 320px);
+  border: 0;
+  border-radius: 22px;
+  cursor: pointer;
+  text-align: left;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  color: #fff;
+  font: inherit;
+  isolation: isolate;
+  min-width: 0;
+  transition: transform .15s ease, filter .2s, box-shadow .2s;
 }
 .opt.a { background: var(--a); }
 .opt.b { background: var(--b); }
-.opt:hover { transform: translateY(-3px); }
+.opt:hover { transform: translateY(-3px); box-shadow: 0 12px 28px rgba(0,0,0,.12); }
 .opt:active { transform: scale(.98); }
 .opt:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
-.opt .label { font-family: var(--display); font-weight: 800; font-size: clamp(22px, 3.6vw, 36px); line-height: 1.05; letter-spacing: -.01em; text-wrap: balance; }
-.opt .key { font-family: var(--mono); font-size: 12px; opacity: .8; }
-.opt .fill { position: absolute; inset: auto 0 0 0; height: 0; background: rgba(0,0,0,.22); z-index: -1; transition: height .8s cubic-bezier(.2,.8,.2,1); }
-.opt .result { display: none; align-items: baseline; gap: 10px; flex-wrap: wrap; }
-.opt .pct { font-family: var(--display); font-weight: 800; font-size: clamp(44px, 8vw, 84px); line-height: .9; font-variant-numeric: tabular-nums; }
-.opt .count { font-family: var(--mono); font-size: 13px; opacity: .9; }
-.opt .mine { position: absolute; top: 16px; right: 16px; background: #fff; color: var(--ink); font-family: var(--mono); font-size: 11px; padding: 5px 9px; border-radius: 99px; letter-spacing: .06em; text-transform: uppercase; display: none; }
+.opt .label {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: clamp(22px, 3.6vw, 36px);
+  line-height: 1.05;
+  letter-spacing: -.01em;
+  text-wrap: balance;
+}
+.opt .key {
+  font-family: var(--mono);
+  font-size: 12px;
+  opacity: .8;
+}
+.opt .fill {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 0;
+  background: rgba(0,0,0,.22);
+  z-index: -1;
+  transition: height .8s cubic-bezier(.2,.8,.2,1);
+}
+.opt .result {
+  display: none;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.opt .pct {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: clamp(44px, 8vw, 84px);
+  line-height: .9;
+  font-variant-numeric: tabular-nums;
+}
+.opt .count {
+  font-family: var(--mono);
+  font-size: 13px;
+  opacity: .9;
+}
+.opt .mine {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  background: #fff;
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 11px;
+  padding: 5px 9px;
+  border-radius: 99px;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  display: none;
+}
 .voted .opt .result { display: flex; }
 .voted .opt .key { display: none; }
 .voted .opt:not(.picked) { filter: saturate(.55) brightness(.92); }
 .voted .opt.picked .mine { display: block; }
 
-.or { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 58px; height: 58px; border-radius: 50%;
-  background: var(--coin); color: var(--coin-ink); display: grid; place-items: center; font-family: var(--display); font-weight: 800; font-size: 18px;
-  border: 5px solid var(--bg); pointer-events: none; z-index: 2; }
+.or {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: var(--coin);
+  color: var(--coin-ink);
+  display: grid;
+  place-items: center;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 18px;
+  border: 5px solid var(--bg);
+  pointer-events: none;
+  z-index: 2;
+  transition: transform .35s cubic-bezier(.34,1.56,.64,1);
+}
+.or.spin { transform: translate(-50%, -50%) rotate(360deg); }
 
-.controls { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-.btn { border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 99px; padding: 11px 18px; font: 500 14px var(--body); cursor: pointer; }
+.controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.btn {
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  border-radius: 99px;
+  padding: 11px 18px;
+  font: 500 14px var(--body);
+  cursor: pointer;
+  transition: border-color .15s, background .15s, transform .12s;
+}
 .btn:hover { border-color: var(--ink); }
-.btn.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); font-weight: 700; }
+.btn:active { transform: scale(.97); }
+.btn.primary {
+  background: var(--ink);
+  color: var(--bg);
+  border-color: var(--ink);
+  font-weight: 700;
+}
 .btn:disabled { opacity: .4; cursor: default; }
 .btn:focus-visible { outline: 2px solid var(--a); outline-offset: 2px; }
-.reaction { font-size: 14px; color: var(--muted); min-height: 1.4em; flex: 1 1 200px; text-align: center; }
+.reaction {
+  font-size: 14px;
+  color: var(--muted);
+  min-height: 1.4em;
+  flex: 1 1 200px;
+  text-align: center;
+}
 
-.summary { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 28px; display: grid; gap: 18px; }
-.summary h2 { margin: 0; font-family: var(--display); font-weight: 800; font-size: clamp(26px, 4vw, 38px); letter-spacing: -.02em; text-wrap: balance; }
-.summary p { margin: 0; color: var(--muted); max-width: 60ch; line-height: 1.5; }
-.score { font-family: var(--display); font-weight: 800; font-size: clamp(56px, 10vw, 96px); line-height: .9; font-variant-numeric: tabular-nums; }
+/* Summary */
+.summary {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: 28px;
+  display: grid;
+  gap: 22px;
+}
+.summary h2 {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: clamp(26px, 4vw, 38px);
+  letter-spacing: -.02em;
+  text-wrap: balance;
+}
+.summary p {
+  margin: 0;
+  color: var(--muted);
+  max-width: 60ch;
+  line-height: 1.5;
+}
+.score {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: clamp(56px, 10vw, 96px);
+  line-height: .9;
+  font-variant-numeric: tabular-nums;
+}
 .score small { font-size: .35em; color: var(--muted); }
+
 .list { display: grid; gap: 8px; }
-.row { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); min-width: 0; }
+.row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+  min-width: 0;
+}
 .row .what { min-width: 0; }
 .row .what b { display: block; font-weight: 700; }
 .row .what span { font-size: 13px; color: var(--muted); }
-.tag { font-family: var(--mono); font-size: 11px; padding: 4px 9px; border-radius: 99px; white-space: nowrap; }
+.tag {
+  font-family: var(--mono);
+  font-size: 11px;
+  padding: 4px 9px;
+  border-radius: 99px;
+  white-space: nowrap;
+}
 .tag.with { background: var(--b-soft); color: var(--ink); }
 .tag.against { background: var(--a-soft); color: var(--ink); }
 .tag.solo { background: var(--line); color: var(--ink); }
 
-.sharebox { display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); gap: 22px; align-items: center; }
-.sharebox canvas { width: 100%; height: auto; aspect-ratio: 1; border-radius: 16px; display: block; max-width: 100%; }
-.sharebox .acts { display: grid; gap: 10px; justify-items: start; min-width: 0; }
-.sharebox h3 { margin: 0; font-family: var(--display); font-weight: 800; font-size: 22px; }
-.btn.fb { background: #1877f2; color: #fff; border-color: #1877f2; font-weight: 700; text-decoration: none; display: inline-block; }
+/* Personality */
+.ptype {
+  display: grid;
+  gap: 6px;
+  padding: 18px 20px;
+  border-radius: 18px;
+  background: var(--b-soft);
+}
+.ptype-label {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.ptype strong {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: clamp(24px, 3.6vw, 32px);
+  color: var(--b);
+}
+.ptype-desc { color: var(--muted); font-size: 14px; line-height: 1.45; }
+
+.dims {
+  display: grid;
+  gap: 12px;
+  margin-top: 6px;
+}
+.dim {
+  display: grid;
+  gap: 5px;
+}
+.dim-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 500;
+}
+.dim-bar {
+  height: 10px;
+  border-radius: 99px;
+  background: var(--line);
+  overflow: hidden;
+  position: relative;
+}
+.dim-fill {
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--a), var(--b));
+  transition: width .7s cubic-bezier(.2,.8,.2,1);
+}
+
+/* Badges */
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.badge {
+  font-family: var(--mono);
+  font-size: 11px;
+  padding: 6px 11px;
+  border-radius: 99px;
+  background: var(--line);
+  color: var(--ink);
+  letter-spacing: .03em;
+}
+.badge.earned {
+  background: color-mix(in srgb, var(--b) 18%, var(--card));
+  color: var(--b);
+  font-weight: 600;
+}
+
+/* Share */
+.sharebox {
+  display: grid;
+  grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
+  gap: 22px;
+  align-items: center;
+}
+.sharebox canvas {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 16px;
+  display: block;
+  max-width: 100%;
+  box-shadow: 0 8px 24px rgba(0,0,0,.08);
+}
+.sharebox .acts {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+  min-width: 0;
+}
+.sharebox h3 {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 22px;
+}
+.btn.fb {
+  background: #1877f2;
+  color: #fff;
+  border-color: #1877f2;
+  font-weight: 700;
+  text-decoration: none;
+  display: inline-block;
+}
 .btn.fb:hover { filter: brightness(1.08); }
-@media (max-width: 620px) { .sharebox { grid-template-columns: 1fr; } }
 
-.matchbox { display: grid; gap: 14px; border-top: 1px solid var(--line); padding-top: 22px; }
-.matchbox h3 { margin: 0; font-family: var(--display); font-weight: 800; font-size: 22px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.opt-tag { font-family: var(--mono); font-size: 11px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; padding: 4px 9px; border-radius: 99px; background: var(--line); color: var(--muted); }
-.mform { display: grid; gap: 8px; max-width: 520px; }
+@media (max-width: 620px) {
+  .sharebox { grid-template-columns: 1fr; }
+}
+
+/* Match */
+.matchbox {
+  display: grid;
+  gap: 14px;
+  padding: 20px;
+  border-radius: 18px;
+  background: var(--b-soft);
+}
+.matchbox h3 {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 22px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.opt-tag {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  padding: 4px 9px;
+  border-radius: 99px;
+  background: var(--line);
+  color: var(--muted);
+}
+.mform {
+  display: grid;
+  gap: 8px;
+  max-width: 520px;
+}
 .mform label { font-size: 13px; font-weight: 700; }
-.mform input[type="text"] { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: 400 15px var(--body); }
-.mform input[type="text"]:focus-visible { outline: 2px solid var(--b); outline-offset: 1px; }
-.mform .check { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; color: var(--muted); line-height: 1.45; margin-top: 4px; }
+.mform input[type="text"] {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  font: 400 15px var(--body);
+}
+.mform input[type="text"]:focus-visible {
+  outline: 2px solid var(--b);
+  outline-offset: 1px;
+}
+.mform .check {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-weight: 400;
+  color: var(--muted);
+  line-height: 1.45;
+  margin-top: 4px;
+}
 .mform .check input { margin-top: 3px; accent-color: var(--a); }
-.mform .hint { font-size: 12px; color: var(--muted); margin-top: -2px; }
+.mform .hint {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: -2px;
+}
 .mform .btn { justify-self: start; margin-top: 6px; }
-.matches { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
-.mcard { border: 1px solid var(--line); border-radius: 16px; padding: 16px; display: grid; gap: 8px; align-content: start; min-width: 0; background: var(--bg); }
-.mcard .rank { font-family: var(--mono); font-size: 11px; color: var(--muted); letter-spacing: .06em; text-transform: uppercase; }
-.mcard .mscore { font-family: var(--display); font-weight: 800; font-size: 30px; line-height: 1; font-variant-numeric: tabular-nums; color: var(--b); }
-.mcard .mscore small { font-size: 14px; color: var(--muted); font-weight: 600; }
-.mcard .mname { font-weight: 700; font-size: 16px; overflow-wrap: anywhere; }
-.mcard .mcontact { font-size: 14px; overflow-wrap: anywhere; user-select: all; }
+.matches {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+.mcard {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 16px;
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  min-width: 0;
+  background: var(--card);
+}
+.mcard .rank {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.mcard .mscore {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 30px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--b);
+}
+.mcard .mscore small {
+  font-size: 14px;
+  color: var(--muted);
+  font-weight: 600;
+}
+.mcard .mname {
+  font-weight: 700;
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+.mcard .mcontact {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
 .mcard .mcontact a { color: var(--b); }
-.mcard .mboth { font-size: 12px; color: var(--muted); line-height: 1.4; }
+.mcard .mboth {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.4;
+}
 
-.matchbox { border-top: 0; padding: 20px; border-radius: 18px; background: var(--b-soft); }
-.matchbox .mform input[type="text"], .matchbox .mcard { background: var(--card); }
-.banner { background: var(--ink); color: var(--bg); border-radius: 14px; padding: 12px 16px; font-weight: 700; text-align: center; }
-.friendres { background: var(--a); color: #fff; border-radius: 18px; padding: 18px 20px; display: grid; gap: 4px; }
-.friendres strong { font-family: var(--display); font-weight: 800; font-size: clamp(30px, 5vw, 44px); line-height: 1; }
-.ptype { display: grid; gap: 2px; }
-.ptype-label { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-.ptype strong { font-family: var(--display); font-weight: 800; font-size: clamp(22px, 3.4vw, 30px); color: var(--b); }
-.ptype span:last-child { color: var(--muted); font-size: 14px; }
+.banner {
+  background: var(--ink);
+  color: var(--bg);
+  border-radius: 14px;
+  padding: 12px 16px;
+  font-weight: 700;
+  text-align: center;
+}
+.friendres {
+  background: var(--a);
+  color: #fff;
+  border-radius: 18px;
+  padding: 18px 20px;
+  display: grid;
+  gap: 4px;
+}
+.friendres strong {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: clamp(30px, 5vw, 44px);
+  line-height: 1;
+}
 
-.note { font-size: 13px; color: var(--muted); text-align: center; }
+.note {
+  font-size: 13px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
 
 @media (max-width: 620px) {
   .arena { grid-template-columns: 1fr; }
   .opt { min-height: 150px; padding: 20px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .opt, .opt .fill { transition: none; }
+  .opt, .opt .fill, .or, .dim-fill { transition: none; }
 }
 </style>
-
 </head>
 <body>
 <main class="wrap">
   <header>
     <h1>Would you <span class="a">rather</span> <span class="b">…</span></h1>
-    <div class="status" role="status"><span class="dot" id="dot"></span><span id="statusText">Connecting to live results…</span></div>
+    <div class="header-right">
+      <div class="status" role="status">
+        <span class="dot" id="dot"></span>
+        <span id="statusText">Connecting to live results…</span>
+      </div>
+      <button class="theme-btn" id="themeBtn" type="button" title="Toggle theme" aria-label="Toggle theme">◐</button>
+    </div>
   </header>
 
   <div class="progress" id="progress" aria-hidden="true"></div>
@@ -206,7 +688,7 @@ h1 .a { color: var(--a); } h1 .b { color: var(--b); }
           <span class="result"><span class="pct" id="pctB">0%</span><span class="count" id="countB"></span></span>
           <span class="fill" id="fillB"></span>
         </button>
-        <div class="or">OR</div>
+        <div class="or" id="orCoin">OR</div>
       </div>
       <div class="controls">
         <button class="btn" id="prev" type="button">← Back</button>
@@ -218,10 +700,25 @@ h1 .a { color: var(--a); } h1 .b { color: var(--b); }
 
   <section class="summary" id="summary" hidden>
     <div class="friendres" id="friendRes" hidden></div>
-    <div class="ptype" id="ptype"><span class="ptype-label">Your type</span><strong id="ptypeName"></strong><span id="ptypeDesc"></span></div>
-    <h2 id="sumTitle">You're done.</h2>
-    <div class="score" id="sumScore"></div>
-    <p id="sumText"></p>
+
+    <div class="ptype" id="ptype">
+      <span class="ptype-label">Your type</span>
+      <strong id="ptypeName"></strong>
+      <span class="ptype-desc" id="ptypeDesc"></span>
+      <div class="dims" id="dims"></div>
+    </div>
+
+    <div>
+      <h2 id="sumTitle">You're done.</h2>
+      <div class="score" id="sumScore"></div>
+      <p id="sumText"></p>
+    </div>
+
+    <div>
+      <div class="ptype-label" style="margin-bottom:8px">Achievements</div>
+      <div class="badges" id="badges"></div>
+    </div>
+
     <div class="matchbox" id="matchbox" hidden>
       <h3>Find your best match <span class="opt-tag">Optional</span></h3>
       <p>Leave your name and a way to reach you, and see the players whose answers are most like yours. People who join can see your details too.</p>
@@ -231,7 +728,10 @@ h1 .a { color: var(--a); } h1 .b { color: var(--b); }
         <label for="mContact">How people can reach you</label>
         <input type="text" id="mContact" maxlength="80" required placeholder="Facebook or Instagram link, or email">
         <div class="hint">Tip: share a social profile link rather than your phone number.</div>
-        <label class="check"><input type="checkbox" id="mAgree" required> I'm 18 or older, and I agree that other players who join can see my name, contact and answers.</label>
+        <label class="check">
+          <input type="checkbox" id="mAgree" required>
+          I'm 18 or older, and I agree that other players who join can see my name, contact and answers.
+        </label>
         <button class="btn primary" type="submit" id="mSubmit">Find my best match</button>
       </form>
       <div id="matchResults" hidden>
@@ -243,42 +743,36 @@ h1 .a { color: var(--a); } h1 .b { color: var(--b); }
       </div>
       <div class="note" id="matchNote" role="status"></div>
     </div>
+
     <div class="sharebox">
       <canvas id="card" width="1080" height="1080" aria-label="Your score card"></canvas>
       <div class="acts">
-        <h3>Share your result on Facebook</h3>
-        <p>Save your result card, copy the caption, then post both on Facebook. Friends tap the link in the caption to play.</p>
-        <button class="btn primary" id="saveCard" type="button" hidden>Save / share score image</button>
+        <h3>Share your result</h3>
+        <p>Save your result card, copy the caption, then post both. Friends tap the link to play and compare.</p>
+        <button class="btn primary" id="saveCard" type="button">Save / share score image</button>
         <button class="btn" id="copyCaption" type="button">Copy caption</button>
         <a class="btn fb" id="fbShare" href="#" target="_blank" rel="noopener">Share link on Facebook</a>
-        <button class="btn" id="review" type="button">Change my answers</button>
+        <div class="actions-row">
+          <button class="btn" id="review" type="button">Change my answers</button>
+          <button class="btn" id="clearAll" type="button">Clear all & start over</button>
+        </div>
       </div>
     </div>
     <div class="note" id="shareNote" role="status"></div>
     <div class="list" id="sumList"></div>
-
   </section>
 
   <p class="note" id="footNote"></p>
 </main>
 
 <script>
-  // OPTIONAL: paste your Firebase web config here to share live results between all players.
-  // Leave it as null and the game still works, but each person only sees their own answers.
-  window.FIREBASE_CONFIG = window.FIREBASE_CONFIG = {
-  apiKey: "AIzaSyAw6llAzdsBe17mXFirGCBScUV5QtbqsEs",
-  authDomain: "would-you-rather-28bf6.firebaseapp.com",
-  projectId: "would-you-rather-28bf6",
-  appId: "1:150030066246:web:6470686e3eb5a9e559a047"
-};;
-  /* Example:
+  // Firebase config (keep your real values)
   window.FIREBASE_CONFIG = {
-    apiKey: "...",
-    authDomain: "your-project.firebaseapp.com",
-    projectId: "your-project",
-    appId: "..."
+    apiKey: "AIzaSyAw6llAzdsBe17mXFirGCBScUV5QtbqsEs",
+    authDomain: "would-you-rather-28bf6.firebaseapp.com",
+    projectId: "would-you-rather-28bf6",
+    appId: "1:150030066246:web:6470686e3eb5a9e559a047"
   };
-  */
 </script>
 <script>
 (() => {
@@ -296,77 +790,176 @@ h1 .a { color: var(--a); } h1 .b { color: var(--b); }
     { id: 'q11', a: 'Try something new on the menu', b: 'Order my favourite again' },
     { id: 'q12', a: 'Talk it out right away', b: 'Need time alone first' }
   ];
+
   const $ = id => document.getElementById(id);
   const LS = 'wyr-nature-picks-v1';
-  const SHARE_URL = location.origin + location.pathname.replace(/index\.html$/, '');
   const LS_SYNC = 'wyr-nature-synced-v1';
-  let sum = null;
+  const LS_THEME = 'wyr-theme-pref';
+  const LS_JOINED = 'wyr-nature-joined-v1';
+  const SHARE_URL = location.origin + location.pathname.replace(/index\.html$/, '');
 
-  // Challenge links carry the sender's answers in the hash, e.g. #with-abbaab-aabbab
+  let sum = null;
+  let confettiFired = false;
+
+  // Challenge link
   const friend = (() => {
     const m = /^#with-([ab-]{12})$/.exec(location.hash || '');
     if (!m) return null;
     const picks = {};
-    Q.forEach((q, i) => { const c = m[1][i]; if (c === 'a' || c === 'b') picks[q.id] = c; });
+    Q.forEach((q, i) => {
+      const c = m[1][i];
+      if (c === 'a' || c === 'b') picks[q.id] = c;
+    });
     return Object.keys(picks).length ? picks : null;
   })();
+
   function challengeUrl() {
     const code = Q.map(q => my[q.id] || '-').join('');
     return SHARE_URL + '#with-' + code;
   }
 
-  const TYPES = {
-    'Social Planner': 'Outgoing and organised. You bring people together and make sure it actually happens.',
-    'Social Free Spirit': 'Spontaneous and fun. You turn an ordinary day into a story.',
-    'Quiet Planner': 'Calm and reliable. You think ahead so others don’t have to.',
-    'Quiet Free Spirit': 'Easygoing and independent. You follow your own rhythm.'
-  };
-  function personality() {
-    const count = (ids, side) => ids.filter(id => my[id] === side).length;
-    const social = count(['q04', 'q07', 'q10'], 'a') >= 2 ? 'Social' : 'Quiet';
-    const plan = count(['q02', 'q06'], 'a') + count(['q11'], 'b') >= 2 ? 'Planner' : 'Free Spirit';
-    const name = social + ' ' + plan;
-    return { name: 'The ' + name, desc: TYPES[name] };
+  // Personality system (multi-axis)
+  function computePersonality() {
+    const score = (ids, side) => ids.filter(id => my[id] === side).length;
+
+    // Axes (0–100, higher = first label)
+    const social = (score(['q04','q07','q10'], 'a') / 3) * 100;
+    const planner = ((score(['q02','q06'], 'a') + score(['q11'], 'b')) / 3) * 100;
+    const head = (score(['q08'], 'a') / 1) * 100;
+    const direct = ((score(['q05'], 'a') + score(['q12'], 'a')) / 2) * 100;
+    const forgiving = (score(['q09'], 'a') / 1) * 100;
+
+    // Classic 4-type
+    const socialLabel = social >= 50 ? 'Social' : 'Quiet';
+    const planLabel = planner >= 50 ? 'Planner' : 'Free Spirit';
+    const name = `The ${socialLabel} ${planLabel}`;
+
+    const TYPES = {
+      'The Social Planner': 'Outgoing and organised. You bring people together and make sure it actually happens.',
+      'The Social Free Spirit': 'Spontaneous and fun. You turn an ordinary day into a story.',
+      'The Quiet Planner': 'Calm and reliable. You think ahead so others don’t have to.',
+      'The Quiet Free Spirit': 'Easygoing and independent. You follow your own rhythm.'
+    };
+
+    return {
+      name,
+      desc: TYPES[name] || '',
+      dims: [
+        { left: 'Quiet', right: 'Social', value: social },
+        { left: 'Free Spirit', right: 'Planner', value: planner },
+        { left: 'Heart', right: 'Head', value: head },
+        { left: 'Gentle', right: 'Direct', value: direct },
+        { left: 'Never forget', right: 'Quick to forgive', value: forgiving }
+      ]
+    };
   }
 
+  // Achievements
+  function computeBadges(withCrowd, counted) {
+    const badges = [];
+    const ratio = counted ? withCrowd / counted : 0;
+    const pt = computePersonality();
+
+    badges.push({ id: 'finished', label: '✓ Finished the arena', earned: true });
+    if (counted === 0) badges.push({ id: 'first', label: 'First player', earned: true });
+    if (ratio >= 0.75) badges.push({ id: 'crowd', label: 'Crowd Favourite', earned: true });
+    if (ratio > 0 && ratio < 0.35) badges.push({ id: 'rare', label: 'Rare Thinker', earned: true });
+    if (pt.dims[0].value >= 70) badges.push({ id: 'social', label: 'Social Butterfly', earned: true });
+    if (pt.dims[0].value <= 30) badges.push({ id: 'quiet', label: 'Quiet Force', earned: true });
+    if (pt.dims[1].value >= 70) badges.push({ id: 'planner', label: 'Master Planner', earned: true });
+    if (pt.dims[1].value <= 30) badges.push({ id: 'free', label: 'Free Spirit', earned: true });
+    if (friend) badges.push({ id: 'challenge', label: 'Accepted a challenge', earned: true });
+
+    return badges;
+  }
+
+  // State
   let my = {};
   try { my = JSON.parse(localStorage.getItem(LS) || '{}') || {}; } catch (_) {}
-  let synced = {};           // what this device has already added to the shared counts
+  let synced = {};
   try { synced = JSON.parse(localStorage.getItem(LS_SYNC) || '{}') || {}; } catch (_) {}
-  let shared = null;        // { players, q01_a, q01_b, ... } from Firebase
+  let shared = null;
   let mode = window.FIREBASE_CONFIG ? 'connecting' : 'local';
   let canWrite = true;
   let statsRef = null, FV = null, fs = null;
-  const LS_JOINED = 'wyr-nature-joined-v1';
   let joined = false;
   try { joined = localStorage.getItem(LS_JOINED) === '1'; } catch (_) {}
   let matchesLoaded = false, profileTimer = null;
   let idx = Math.max(0, Q.findIndex(q => !my[q.id]));
   if (Q.every(q => my[q.id])) idx = Q.length;
 
-  /* ---------- Tallies ---------- */
+  // Theme
+  function applyTheme(pref) {
+    const root = document.documentElement;
+    if (pref === 'light' || pref === 'dark') {
+      root.setAttribute('data-theme', pref);
+    } else {
+      root.removeAttribute('data-theme');
+    }
+    try { localStorage.setItem(LS_THEME, pref); } catch (_) {}
+    const btn = $('themeBtn');
+    if (btn) {
+      btn.textContent = pref === 'dark' ? '☀' : pref === 'light' ? '☾' : '◐';
+      btn.title = `Theme: ${pref}`;
+    }
+  }
+  let themePref = 'system';
+  try { themePref = localStorage.getItem(LS_THEME) || 'system'; } catch (_) {}
+  applyTheme(themePref);
+
+  $('themeBtn').addEventListener('click', () => {
+    const order = ['system', 'light', 'dark'];
+    const next = order[(order.indexOf(themePref) + 1) % order.length];
+    themePref = next;
+    applyTheme(next);
+  });
+
+  // Tallies
   function tally(qid) {
     let a = 0, b = 0;
     if (shared) {
-      a = Math.max(0, shared[qid + '_a'] || 0); b = Math.max(0, shared[qid + '_b'] || 0);
-      // add this device's answer if it hasn't reached the shared counts yet
+      a = Math.max(0, shared[qid + '_a'] || 0);
+      b = Math.max(0, shared[qid + '_b'] || 0);
       if (my[qid] !== synced[qid]) {
-        if (synced[qid] === 'a') a = Math.max(0, a - 1); else if (synced[qid] === 'b') b = Math.max(0, b - 1);
-        if (my[qid] === 'a') a++; else if (my[qid] === 'b') b++;
+        if (synced[qid] === 'a') a = Math.max(0, a - 1);
+        else if (synced[qid] === 'b') b = Math.max(0, b - 1);
+        if (my[qid] === 'a') a++;
+        else if (my[qid] === 'b') b++;
       }
     } else {
-      if (my[qid] === 'a') a++; else if (my[qid] === 'b') b++;
+      if (my[qid] === 'a') a++;
+      else if (my[qid] === 'b') b++;
     }
     return { a, b, total: a + b };
   }
+
   function players() {
     const mine = Object.keys(my).length && !Object.keys(synced).length ? 1 : 0;
     return shared ? Math.max(0, shared.players || 0) + mine : (Object.keys(my).length ? 1 : 0);
   }
 
-  /* ---------- Render ---------- */
+  // Sound (soft click)
+  let audioCtx = null;
+  function playClick() {
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.connect(g);
+      g.connect(audioCtx.destination);
+      o.frequency.value = 620;
+      o.type = 'sine';
+      g.gain.setValueAtTime(0.04, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.08);
+      o.start();
+      o.stop(audioCtx.currentTime + 0.08);
+    } catch (_) {}
+  }
+
+  // Render
   function renderProgress() {
-    const p = $('progress'); p.textContent = '';
+    const p = $('progress');
+    p.textContent = '';
     Q.forEach((q, i) => {
       const s = document.createElement('span');
       if (my[q.id]) s.className = 'done-' + my[q.id];
@@ -378,10 +971,11 @@ h1 .a { color: var(--a); } h1 .b { color: var(--b); }
   function reactionFor(q, t, pick) {
     if (t.total <= 1) return 'You are the first to answer this one.';
     const share = Math.round(100 * t[pick] / t.total);
-    if (share >= 75) return `Most people are like you here. ${share}% match you.`;
-    if (share >= 50) return `You match the majority, but it's close.`;
-    if (share >= 25) return `You're less common here. ${share}% match you.`;
-    return `Rare. Only ${share}% of people are like you here.`;
+    if (share >= 80) return `Almost everyone is like you here · ${share}%`;
+    if (share >= 60) return `You match most people · ${share}%`;
+    if (share >= 45) return `Pretty evenly split · ${share}% with you`;
+    if (share >= 25) return `You're on the rarer side · ${share}%`;
+    return `Rare pick · only ${share}% chose like you`;
   }
 
   function render() {
@@ -390,9 +984,23 @@ h1 .a { color: var(--a); } h1 .b { color: var(--b); }
     $('game').hidden = done;
     $('summary').hidden = !done;
     $('challenge').hidden = !(friend && !done);
-    if (done) return renderSummary();
 
-    const q = Q[idx], pick = my[q.id];
+    if (done) {
+      renderSummary();
+      if (!confettiFired && typeof confetti === 'function') {
+        confettiFired = true;
+        confetti({
+          particleCount: 110,
+          spread: 70,
+          origin: { y: 0.65 },
+          colors: ['#ff4f6d', '#1aa6b7', '#ffd34d', '#ffffff']
+        });
+      }
+      return;
+    }
+
+    const q = Q[idx];
+    const pick = my[q.id];
     $('qnum').textContent = `Question ${idx + 1} of ${Q.length}`;
     $('labelA').textContent = q.a;
     $('labelB').textContent = q.b;
@@ -404,16 +1012,21 @@ h1 .a { color: var(--a); } h1 .b { color: var(--b); }
 
     if (pick) {
       const t = tally(q.id);
-      const pa = t.total ? Math.round(100 * t.a / t.total) : 0, pb = t.total ? 100 - pa : 0;
-      $('pctA').textContent = pa + '%'; $('pctB').textContent = pb + '%';
+      const pa = t.total ? Math.round(100 * t.a / t.total) : 0;
+      const pb = t.total ? 100 - pa : 0;
+      $('pctA').textContent = pa + '%';
+      $('pctB').textContent = pb + '%';
       $('countA').textContent = t.a + (t.a === 1 ? ' vote' : ' votes');
       $('countB').textContent = t.b + (t.b === 1 ? ' vote' : ' votes');
-      $('fillA').style.height = pa + '%'; $('fillB').style.height = pb + '%';
-      $('reaction').textContent = reactionFor(q, t, pick) + ' Tap the other side to switch.';
+      $('fillA').style.height = pa + '%';
+      $('fillB').style.height = pb + '%';
+      $('reaction').textContent = reactionFor(q, t, pick) + ' · Tap the other side to switch';
     } else {
-      $('fillA').style.height = '0'; $('fillB').style.height = '0';
+      $('fillA').style.height = '0';
+      $('fillB').style.height = '0';
       $('reaction').textContent = 'Pick one. No skipping the hard ones.';
     }
+
     $('prev').disabled = idx === 0;
     $('next').disabled = !pick;
     $('next').textContent = idx === Q.length - 1 ? 'See my results →' : 'Next →';
@@ -422,62 +1035,135 @@ h1 .a { color: var(--a); } h1 .b { color: var(--b); }
   function renderSummary() {
     let withCrowd = 0, counted = 0;
     const rows = [];
-    const list = $('sumList'); list.textContent = '';
+    const list = $('sumList');
+    list.textContent = '';
+
     for (const q of Q) {
-      const pick = my[q.id]; if (!pick) continue;
+      const pick = my[q.id];
+      if (!pick) continue;
       const t = tally(q.id);
-      const row = document.createElement('div'); row.className = 'row';
-      const what = document.createElement('div'); what.className = 'what';
-      const b = document.createElement('b'); b.textContent = pick === 'a' ? q.a : q.b;
-      const s = document.createElement('span'); s.textContent = 'rather than ' + (pick === 'a' ? q.b : q.a).toLowerCase();
+      const row = document.createElement('div');
+      row.className = 'row';
+      const what = document.createElement('div');
+      what.className = 'what';
+      const b = document.createElement('b');
+      b.textContent = pick === 'a' ? q.a : q.b;
+      const s = document.createElement('span');
+      s.textContent = 'rather than ' + (pick === 'a' ? q.b : q.a).toLowerCase();
       what.append(b, s);
-      const tag = document.createElement('span'); tag.className = 'tag';
-      if (t.total <= 1) { tag.classList.add('solo'); tag.textContent = 'first vote'; }
-      else {
+
+      const tag = document.createElement('span');
+      tag.className = 'tag';
+      if (t.total <= 1) {
+        tag.classList.add('solo');
+        tag.textContent = 'first vote';
+      } else {
         counted++;
         const share = Math.round(100 * t[pick] / t.total);
-        if (share >= 50) { withCrowd++; tag.classList.add('with'); }
-        else tag.classList.add('against');
+        if (share >= 50) {
+          withCrowd++;
+          tag.classList.add('with');
+        } else {
+          tag.classList.add('against');
+        }
         tag.textContent = share + '% match';
       }
-      row.append(what, tag); list.appendChild(row);
-      rows.push({ text: pick === 'a' ? q.a : q.b, share: t.total > 1 ? Math.round(100 * t[pick] / t.total) : null });
+      row.append(what, tag);
+      list.appendChild(row);
+      rows.push({
+        text: pick === 'a' ? q.a : q.b,
+        share: t.total > 1 ? Math.round(100 * t[pick] / t.total) : null
+      });
     }
+
     if (counted) {
       $('sumScore').innerHTML = '';
-      $('sumScore').append(String(withCrowd), Object.assign(document.createElement('small'), { textContent: ' / ' + counted }));
+      $('sumScore').append(
+        String(withCrowd),
+        Object.assign(document.createElement('small'), { textContent: ' / ' + counted })
+      );
       const r = withCrowd / counted;
-      $('sumTitle').textContent = r >= .75 ? "You're like most people." : r >= .4 ? 'Part crowd, part one of a kind.' : 'You are one of a kind.';
-      $('sumText').textContent = `Your nature matched most people on ${withCrowd} of ${counted} questions that others have answered. ${players()} people have played so far.`;
+      $('sumTitle').textContent =
+        r >= .75 ? "You're like most people." :
+        r >= .4 ? 'Part crowd, part one of a kind.' :
+        'You are one of a kind.';
+      $('sumText').textContent =
+        `Your nature matched most people on ${withCrowd} of ${counted} questions that others have answered. ${players()} people have played so far.`;
     } else {
       $('sumScore').textContent = '';
       $('sumTitle').textContent = "You're the first player here.";
       $('sumText').textContent = 'Nobody else has answered yet. Send the link to a friend and come back to see how you compare.';
     }
-    const pt = personality();
-    $('ptypeName').textContent = pt.name; $('ptypeDesc').textContent = pt.desc;
+
+    // Personality
+    const pt = computePersonality();
+    $('ptypeName').textContent = pt.name;
+    $('ptypeDesc').textContent = pt.desc;
+
+    const dimsEl = $('dims');
+    dimsEl.textContent = '';
+    pt.dims.forEach(d => {
+      const wrap = document.createElement('div');
+      wrap.className = 'dim';
+      const labels = document.createElement('div');
+      labels.className = 'dim-labels';
+      labels.innerHTML = `<span>${d.left}</span><span>${d.right}</span>`;
+      const bar = document.createElement('div');
+      bar.className = 'dim-bar';
+      const fill = document.createElement('div');
+      fill.className = 'dim-fill';
+      fill.style.width = Math.max(8, Math.min(92, d.value)) + '%';
+      bar.appendChild(fill);
+      wrap.append(labels, bar);
+      dimsEl.appendChild(wrap);
+    });
+
+    // Badges
+    const badges = computeBadges(withCrowd, counted);
+    const badgesEl = $('badges');
+    badgesEl.textContent = '';
+    badges.forEach(b => {
+      const el = document.createElement('span');
+      el.className = 'badge' + (b.earned ? ' earned' : '');
+      el.textContent = b.label;
+      badgesEl.appendChild(el);
+    });
+
+    // Friend challenge result
     if (friend) {
       let same = 0, both = 0;
-      for (const q of Q) if (friend[q.id] && my[q.id]) { both++; if (friend[q.id] === my[q.id]) same++; }
+      for (const q of Q) {
+        if (friend[q.id] && my[q.id]) {
+          both++;
+          if (friend[q.id] === my[q.id]) same++;
+        }
+      }
       if (both) {
-        const fr = $('friendRes'); fr.textContent = '';
-        const big = document.createElement('strong'); big.textContent = `You and your friend are ${Math.round(100 * same / both)}% alike`;
-        const sm = document.createElement('span'); sm.textContent = `Same answer on ${same} of ${both} questions. Send them your own link to see who matches more people.`;
-        fr.append(big, sm); fr.hidden = false;
+        const fr = $('friendRes');
+        fr.textContent = '';
+        const big = document.createElement('strong');
+        big.textContent = `You and your friend are ${Math.round(100 * same / both)}% alike`;
+        const sm = document.createElement('span');
+        sm.textContent = `Same answer on ${same} of ${both} questions. Send them your own link to see who matches more people.`;
+        fr.append(big, sm);
+        fr.hidden = false;
       }
     }
-    sum = { withCrowd, counted, title: $('sumTitle').textContent, rows, type: pt.name };
+
+    sum = { withCrowd, counted, title: $('sumTitle').textContent, rows, type: pt.name, dims: pt.dims };
     $('fbShare').href = 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(challengeUrl());
     drawCard();
     showMatchUI();
   }
 
   function caption() {
-    if (sum && sum.counted) return `I'm ${sum.type}, and my nature matched most people on ${sum.withCrowd}/${sum.counted} questions. How alike are we? Take the test: ${challengeUrl()}`;
+    if (sum && sum.counted) {
+      return `I'm ${sum.type}, and my nature matched most people on ${sum.withCrowd}/${sum.counted} questions. How alike are we? Take the test: ${challengeUrl()}`;
+    }
     return `I'm ${sum ? sum.type : 'one of a kind'}. How alike are we? Take the test: ${challengeUrl()}`;
   }
 
-  /* ---------- Score card image ---------- */
+  // Score card
   function fitText(x, text, maxW) {
     if (x.measureText(text).width <= maxW) return text;
     let t = text;
@@ -485,135 +1171,244 @@ h1 .a { color: var(--a); } h1 .b { color: var(--b); }
     return t + '…';
   }
   function wrap(x, text, left, top, maxW, lh, maxLines) {
-    const words = text.split(' '); let line = '', y = top, n = 0;
+    const words = text.split(' ');
+    let line = '', y = top, n = 0;
     for (const w of words) {
       const test = line ? line + ' ' + w : w;
       if (x.measureText(test).width > maxW && line) {
-        x.fillText(line, left, y); y += lh; line = w; if (++n >= maxLines - 1) break;
+        x.fillText(line, left, y);
+        y += lh;
+        line = w;
+        if (++n >= maxLines - 1) break;
       } else line = test;
     }
     x.fillText(fitText(x, line, maxW), left, y);
     return y;
   }
+
   function drawCard() {
     if (!sum) return;
-    const cv = $('card'), x = cv.getContext('2d'), S = 1080, D = '"Bricolage Grotesque", sans-serif', B = '"DM Sans", sans-serif';
-    x.fillStyle = '#ff4f6d'; x.fillRect(0, 0, S, S);
-    x.fillStyle = '#1aa6b7'; x.beginPath(); x.moveTo(S, 0); x.lineTo(S, S); x.lineTo(0, S); x.closePath(); x.fill();
-    x.fillStyle = '#171826'; x.beginPath();
-    if (x.roundRect) x.roundRect(60, 60, S - 120, S - 120, 48); else x.rect(60, 60, S - 120, S - 120);
+    const cv = $('card');
+    const x = cv.getContext('2d');
+    const S = 1080;
+    const D = '"Bricolage Grotesque", sans-serif';
+    const B = '"DM Sans", sans-serif';
+
+    // Background split
+    x.fillStyle = '#ff4f6d';
+    x.fillRect(0, 0, S, S);
+    x.fillStyle = '#1aa6b7';
+    x.beginPath();
+    x.moveTo(S, 0);
+    x.lineTo(S, S);
+    x.lineTo(0, S);
+    x.closePath();
+    x.fill();
+
+    // Card
+    x.fillStyle = '#171826';
+    x.beginPath();
+    if (x.roundRect) x.roundRect(60, 60, S - 120, S - 120, 48);
+    else x.rect(60, 60, S - 120, S - 120);
     x.fill();
 
     x.textBaseline = 'alphabetic';
-    x.font = `800 46px ${D}`;
-    x.fillStyle = '#ff4f6d'; x.fillText('WOULD YOU RATHER', 130, 180);
-    x.fillStyle = '#2cc4d6'; x.fillText('ARENA', 130 + x.measureText('WOULD YOU RATHER ').width, 180);
+    x.font = `800 42px ${D}`;
+    x.fillStyle = '#ff4f6d';
+    x.fillText('WOULD YOU RATHER', 130, 170);
+    x.fillStyle = '#2cc4d6';
+    x.fillText('ARENA', 130 + x.measureText('WOULD YOU RATHER ').width, 170);
 
     let y;
     if (sum.counted) {
-      x.fillStyle = '#ffffff'; x.font = `800 280px ${D}`;
-      const big = String(sum.withCrowd); x.fillText(big, 120, 450);
+      x.fillStyle = '#ffffff';
+      x.font = `800 240px ${D}`;
+      const big = String(sum.withCrowd);
+      x.fillText(big, 120, 420);
       const w = x.measureText(big).width;
-      x.fillStyle = '#7f8199'; x.font = `800 120px ${D}`; x.fillText('/' + sum.counted, 140 + w, 450);
-      x.fillStyle = '#c9cbe0'; x.font = `500 36px ${B}`; x.fillText('times I matched most people', 132, 512);
-      y = 600;
+      x.fillStyle = '#7f8199';
+      x.font = `800 100px ${D}`;
+      x.fillText('/' + sum.counted, 140 + w, 420);
+      x.fillStyle = '#c9cbe0';
+      x.font = `500 32px ${B}`;
+      x.fillText('times I matched most people', 132, 475);
+      y = 560;
     } else {
-      x.fillStyle = '#ffffff'; x.font = `800 120px ${D}`; x.fillText('First player!', 125, 380);
-      y = 470;
+      x.fillStyle = '#ffffff';
+      x.font = `800 100px ${D}`;
+      x.fillText('First player!', 125, 360);
+      y = 450;
     }
-    x.fillStyle = '#ffffff'; x.font = `800 58px ${D}`;
-    y = wrap(x, sum.title, 130, y, 820, 64, 2) + 60;
-    x.fillStyle = '#2cc4d6'; x.font = `800 42px ${D}`; x.fillText(fitText(x, sum.type, 820), 130, y);
+
+    x.fillStyle = '#ffffff';
+    x.font = `800 52px ${D}`;
+    y = wrap(x, sum.title, 130, y, 820, 58, 2) + 50;
+
+    x.fillStyle = '#2cc4d6';
+    x.font = `800 40px ${D}`;
+    x.fillText(fitText(x, sum.type, 820), 130, y);
     y += 70;
 
+    // Key differences
     const bold = sum.rows.slice().sort((a, b) => (a.share ?? 101) - (b.share ?? 101)).slice(0, 3);
-    x.fillStyle = '#7f8199'; x.font = `700 26px ${B}`; x.fillText("WHERE I'M DIFFERENT", 130, y);
-    y += 56;
+    x.fillStyle = '#7f8199';
+    x.font = `700 24px ${B}`;
+    x.fillText("WHERE I'M DIFFERENT", 130, y);
+    y += 50;
+
     for (const r of bold) {
-      x.font = `500 34px ${B}`; x.fillStyle = '#ffffff';
       const tag = r.share == null ? 'first' : r.share + '%';
-      x.font = `700 28px ${B}`; const tw = x.measureText(tag).width;
+      x.font = `700 26px ${B}`;
+      const tw = x.measureText(tag).width;
       x.fillStyle = r.share != null && r.share < 50 ? '#ff4f6d' : '#2cc4d6';
       x.fillText(tag, S - 130 - tw, y);
-      x.font = `500 34px ${B}`; x.fillStyle = '#ffffff';
+      x.font = `500 32px ${B}`;
+      x.fillStyle = '#ffffff';
       x.fillText(fitText(x, r.text, 820 - tw - 30), 130, y);
-      y += 56;
+      y += 52;
     }
-    x.fillStyle = '#ffd34d'; x.font = `800 40px ${D}`;
+
+    x.fillStyle = '#ffd34d';
+    x.font = `800 36px ${D}`;
     x.fillText('How alike are we? Take the test', 130, 960);
   }
 
   function renderStatus() {
-    const dot = $('dot'), txt = $('statusText');
+    const dot = $('dot');
+    const txt = $('statusText');
     dot.classList.toggle('live', mode === 'live');
     const n = players();
     if (mode === 'live') txt.textContent = `Live · ${n} ${n === 1 ? 'player' : 'players'}`;
     else if (mode === 'connecting') txt.textContent = 'Connecting to live results…';
     else txt.textContent = 'Playing on this device only';
-    $('footNote').textContent = mode === 'live' && !canWrite
-      ? "You can see everyone's results, but your answers could not be saved."
-      : mode === 'local' ? 'Live results are off, so percentages only include your answers.' : '';
+
+    $('footNote').textContent =
+      mode === 'live' && !canWrite
+        ? "You can see everyone's results, but your answers could not be saved."
+        : mode === 'local'
+          ? 'Live results are off, so percentages only include your answers.'
+          : '';
   }
 
-  /* ---------- Actions ---------- */
+  // Actions
   function vote(side) {
     if (idx >= Q.length) return;
     const q = Q[idx];
     if (my[q.id] === side) return;
+
     my = { ...my, [q.id]: side };
     try { localStorage.setItem(LS, JSON.stringify(my)); } catch (_) {}
-    render(); renderStatus();
+
+    // Feedback
+    playClick();
+    if (navigator.vibrate) navigator.vibrate(12);
+    const coin = $('orCoin');
+    coin.classList.remove('spin');
+    void coin.offsetWidth;
+    coin.classList.add('spin');
+
+    render();
+    renderStatus();
     saveShared();
-    if (joined) { clearTimeout(profileTimer); profileTimer = setTimeout(updateProfilePicks, 800); }
+    if (joined) {
+      clearTimeout(profileTimer);
+      profileTimer = setTimeout(updateProfilePicks, 800);
+    }
   }
-  function go(d) { idx = Math.min(Q.length, Math.max(0, idx + d)); render(); }
+
+  function go(d) {
+    idx = Math.min(Q.length, Math.max(0, idx + d));
+    render();
+  }
 
   $('optA').addEventListener('click', () => vote('a'));
   $('optB').addEventListener('click', () => vote('b'));
   $('prev').addEventListener('click', () => go(-1));
   $('next').addEventListener('click', () => go(1));
-  $('review').addEventListener('click', () => { idx = 0; render(); });
+  $('review').addEventListener('click', () => {
+    confettiFired = false;
+    idx = 0;
+    render();
+  });
+  $('clearAll').addEventListener('click', () => {
+    if (!confirm('Clear all your answers and start over?')) return;
+    my = {};
+    synced = {};
+    try {
+      localStorage.removeItem(LS);
+      localStorage.removeItem(LS_SYNC);
+    } catch (_) {}
+    confettiFired = false;
+    idx = 0;
+    render();
+    renderStatus();
+    saveShared();
+  });
+
   $('copyCaption').addEventListener('click', async () => {
     const text = caption();
-    try { await navigator.clipboard.writeText(text); $('shareNote').textContent = 'Caption copied. Paste it into your Facebook post.'; }
-    catch (_) { $('shareNote').textContent = text; }
+    try {
+      await navigator.clipboard.writeText(text);
+      $('shareNote').textContent = 'Caption copied. Paste it into your post.';
+    } catch (_) {
+      $('shareNote').textContent = text;
+    }
   });
-  function cardBlob() { return new Promise(r => $('card').toBlob(r, 'image/png')); }
-  $('saveCard').hidden = false;
+
+  function cardBlob() {
+    return new Promise(r => $('card').toBlob(r, 'image/png'));
+  }
+
   $('saveCard').addEventListener('click', async () => {
-    const blob = await cardBlob(); if (!blob) return;
+    const blob = await cardBlob();
+    if (!blob) return;
     const file = new File([blob], 'would-you-rather-score.png', { type: 'image/png' });
-    // Phones: open the share sheet so the image can go straight to Facebook
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      try { await navigator.share({ files: [file], text: caption() }); $('shareNote').textContent = 'Shared.'; return; }
-      catch (e) { if (e && e.name === 'AbortError') return; }
+      try {
+        await navigator.share({ files: [file], text: caption() });
+        $('shareNote').textContent = 'Shared.';
+        return;
+      } catch (e) {
+        if (e && e.name === 'AbortError') return;
+      }
     }
     const url = URL.createObjectURL(blob);
-    const a = document.createElement('a'); a.href = url; a.download = file.name;
-    document.body.appendChild(a); a.click(); a.remove();
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = file.name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 4000);
-    $('shareNote').textContent = 'Image saved. Add it to your Facebook post with the caption.';
+    $('shareNote').textContent = 'Image saved. Add it to your post with the caption.';
   });
+
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawCard);
+
   document.addEventListener('keydown', e => {
     if (e.target.closest && e.target.closest('input, textarea')) return;
     const k = e.key.toLowerCase();
     if (k === 'a') vote('a');
     else if (k === 'b') vote('b');
-    else if (k === 'arrowright' || k === 'enter') { if (idx < Q.length && my[Q[idx].id]) go(1); }
-    else if (k === 'arrowleft') go(-1);
+    else if (k === 'arrowright' || k === 'enter') {
+      if (idx < Q.length && my[Q[idx].id]) go(1);
+    } else if (k === 'arrowleft') go(-1);
   });
 
-  /* ---------- Shared results (Firebase Firestore, optional) ---------- */
+  // Firebase shared results
   let writing = false, pending = false;
   async function saveShared() {
     if (!statsRef || !canWrite) return;
     if (writing) { pending = true; return; }
     writing = true;
-    const target = { ...my }, delta = {};
-    if (!Object.keys(synced).length && Object.keys(target).length) delta.players = FV.increment(1);
+    const target = { ...my };
+    const delta = {};
+    if (!Object.keys(synced).length && Object.keys(target).length) {
+      delta.players = FV.increment(1);
+    }
     for (const q of Q) {
-      const was = synced[q.id], now = target[q.id];
+      const was = synced[q.id];
+      const now = target[q.id];
       if (was === now) continue;
       if (was) delta[q.id + '_' + was] = FV.increment(-1);
       if (now) delta[q.id + '_' + now] = FV.increment(1);
@@ -622,21 +1417,31 @@ h1 .a { color: var(--a); } h1 .b { color: var(--b); }
       if (Object.keys(delta).length) await statsRef.set(delta, { merge: true });
       synced = target;
       try { localStorage.setItem(LS_SYNC, JSON.stringify(synced)); } catch (_) {}
-    } catch (e) { canWrite = false; renderStatus(); }
+    } catch (e) {
+      canWrite = false;
+      renderStatus();
+    }
     writing = false;
-    if (pending) { pending = false; saveShared(); }
+    if (pending) {
+      pending = false;
+      saveShared();
+    }
   }
 
-  /* ---------- Best match (optional, Firebase anonymous sign-in) ---------- */
+  // Best match
   function setJoined(v) {
     joined = v;
-    try { v ? localStorage.setItem(LS_JOINED, '1') : localStorage.removeItem(LS_JOINED); } catch (_) {}
+    try {
+      v ? localStorage.setItem(LS_JOINED, '1') : localStorage.removeItem(LS_JOINED);
+    } catch (_) {}
   }
+
   async function ensureAuth() {
     const a = firebase.auth();
     if (a.currentUser) return a.currentUser;
     return (await a.signInAnonymously()).user;
   }
+
   function showMatchUI() {
     if (!fs) return;
     $('matchbox').hidden = false;
@@ -644,30 +1449,58 @@ h1 .a { color: var(--a); } h1 .b { color: var(--b); }
     $('matchResults').hidden = !joined;
     if (joined && !matchesLoaded) loadMatches();
   }
+
   async function updateProfilePicks() {
     if (!fs || !joined) return;
-    try { const u = await ensureAuth(); await fs.collection('profiles').doc(u.uid).update({ picks: { ...my }, updatedAt: FV.serverTimestamp() }); matchesLoaded = false; if (idx >= Q.length) showMatchUI(); }
-    catch (_) {}
+    try {
+      const u = await ensureAuth();
+      await fs.collection('profiles').doc(u.uid).update({
+        picks: { ...my },
+        updatedAt: FV.serverTimestamp()
+      });
+      matchesLoaded = false;
+      if (idx >= Q.length) showMatchUI();
+    } catch (_) {}
   }
+
   function renderMatches(list) {
-    const box = $('matchList'); box.textContent = '';
+    const box = $('matchList');
+    box.textContent = '';
     list.forEach((m, i) => {
-      const c = document.createElement('div'); c.className = 'mcard';
-      const rank = document.createElement('div'); rank.className = 'rank'; rank.textContent = i === 0 ? 'Best match' : '#' + (i + 1) + ' match';
-      const score = document.createElement('div'); score.className = 'mscore'; score.textContent = m.same + ' ';
-      score.appendChild(Object.assign(document.createElement('small'), { textContent: '/ ' + Q.length + ' same answers' }));
-      const name = document.createElement('div'); name.className = 'mname'; name.textContent = m.name;
-      const contact = document.createElement('div'); contact.className = 'mcontact';
+      const c = document.createElement('div');
+      c.className = 'mcard';
+      const rank = document.createElement('div');
+      rank.className = 'rank';
+      rank.textContent = i === 0 ? 'Best match' : '#' + (i + 1) + ' match';
+      const score = document.createElement('div');
+      score.className = 'mscore';
+      score.textContent = m.same + ' ';
+      score.appendChild(Object.assign(document.createElement('small'), {
+        textContent: '/ ' + Q.length + ' same answers'
+      }));
+      const name = document.createElement('div');
+      name.className = 'mname';
+      name.textContent = m.name;
+      const contact = document.createElement('div');
+      contact.className = 'mcontact';
       if (/^https:\/\//i.test(m.contact)) {
-        const a = document.createElement('a'); a.href = m.contact; a.target = '_blank'; a.rel = 'noopener noreferrer nofollow'; a.textContent = m.contact;
+        const a = document.createElement('a');
+        a.href = m.contact;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer nofollow';
+        a.textContent = m.contact;
         contact.appendChild(a);
-      } else contact.textContent = m.contact;
-      const both = document.createElement('div'); both.className = 'mboth';
+      } else {
+        contact.textContent = m.contact;
+      }
+      const both = document.createElement('div');
+      both.className = 'mboth';
       both.textContent = m.both.length ? 'You both: ' + m.both.slice(0, 3).join(' · ') : '';
       c.append(rank, score, name, contact, both);
       box.appendChild(c);
     });
   }
+
   async function loadMatches() {
     matchesLoaded = true;
     $('matchNote').textContent = 'Finding your matches…';
@@ -679,35 +1512,67 @@ h1 .a { color: var(--a); } h1 .b { color: var(--b); }
         if (d.id === u.uid) return;
         const v = d.data();
         if (!v || typeof v.picks !== 'object' || !v.picks) return;
-        let same = 0; const both = [];
+        let same = 0;
+        const both = [];
         for (const q of Q) {
-          if (my[q.id] && v.picks[q.id] === my[q.id]) { same++; both.push(my[q.id] === 'a' ? q.a : q.b); }
+          if (my[q.id] && v.picks[q.id] === my[q.id]) {
+            same++;
+            both.push(my[q.id] === 'a' ? q.a : q.b);
+          }
         }
-        list.push({ name: String(v.name || 'Someone').slice(0, 40), contact: String(v.contact || '').slice(0, 80), same, both });
+        list.push({
+          name: String(v.name || 'Someone').slice(0, 40),
+          contact: String(v.contact || '').slice(0, 80),
+          same,
+          both
+        });
       });
       list.sort((a, b) => b.same - a.same);
       renderMatches(list.slice(0, 3));
-      $('matchNote').textContent = list.length ? '' : "You're the first to join. Check back later to see your matches.";
+      $('matchNote').textContent = list.length
+        ? ''
+        : "You're the first to join. Check back later to see your matches.";
     } catch (e) {
       matchesLoaded = false;
-      if (e && e.code === 'permission-denied') { setJoined(false); showMatchUI(); $('matchNote').textContent = 'Add your details to see your matches.'; }
-      else $('matchNote').textContent = "Couldn't load matches. Tap Refresh to try again.";
+      if (e && e.code === 'permission-denied') {
+        setJoined(false);
+        showMatchUI();
+        $('matchNote').textContent = 'Add your details to see your matches.';
+      } else {
+        $('matchNote').textContent = "Couldn't load matches. Tap Refresh to try again.";
+      }
     }
   }
+
   $('matchForm').addEventListener('submit', async e => {
     e.preventDefault();
-    const name = $('mName').value.trim(), contact = $('mContact').value.trim();
-    if (!name || !contact) { $('matchNote').textContent = 'Add your name and a way to reach you.'; return; }
-    if (!$('mAgree').checked) { $('matchNote').textContent = 'Tick the box to agree before joining.'; return; }
-    $('mSubmit').disabled = true; $('matchNote').textContent = 'Saving…';
+    const name = $('mName').value.trim();
+    const contact = $('mContact').value.trim();
+    if (!name || !contact) {
+      $('matchNote').textContent = 'Add your name and a way to reach you.';
+      return;
+    }
+    if (!$('mAgree').checked) {
+      $('matchNote').textContent = 'Tick the box to agree before joining.';
+      return;
+    }
+    $('mSubmit').disabled = true;
+    $('matchNote').textContent = 'Saving…';
     try {
       const u = await ensureAuth();
-      await fs.collection('profiles').doc(u.uid).set({ name, contact, picks: { ...my }, updatedAt: FV.serverTimestamp() });
-      setJoined(true); matchesLoaded = false; $('matchNote').textContent = '';
+      await fs.collection('profiles').doc(u.uid).set({
+        name,
+        contact,
+        picks: { ...my },
+        updatedAt: FV.serverTimestamp()
+      });
+      setJoined(true);
+      matchesLoaded = false;
+      $('matchNote').textContent = '';
       showMatchUI();
-    } catch (e) {
-      console.error('Best match save failed', e);
-      const code = (e && e.code) || '';
+    } catch (err) {
+      console.error('Best match save failed', err);
+      const code = (err && err.code) || '';
       const why = {
         'auth/operation-not-allowed': 'Anonymous sign-in is turned off in Firebase.',
         'auth/admin-restricted-operation': 'Anonymous sign-in is turned off in Firebase.',
@@ -720,26 +1585,45 @@ h1 .a { color: var(--a); } h1 .b { color: var(--b); }
     }
     $('mSubmit').disabled = false;
   });
-  $('mRefresh').addEventListener('click', () => { matchesLoaded = false; showMatchUI(); });
+
+  $('mRefresh').addEventListener('click', () => {
+    matchesLoaded = false;
+    showMatchUI();
+  });
+
   $('mRemove').addEventListener('click', async () => {
     $('mRemove').disabled = true;
     try {
       const u = await ensureAuth();
       await fs.collection('profiles').doc(u.uid).delete();
-      setJoined(false); $('matchList').textContent = '';
+      setJoined(false);
+      $('matchList').textContent = '';
       showMatchUI();
       $('matchNote').textContent = 'Your details were removed.';
-    } catch (_) { $('matchNote').textContent = "Couldn't remove your details. Try again."; }
+    } catch (_) {
+      $('matchNote').textContent = "Couldn't remove your details. Try again.";
+    }
     $('mRemove').disabled = false;
   });
 
   function loadScript(src) {
-    return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+    return new Promise((res, rej) => {
+      const s = document.createElement('script');
+      s.src = src;
+      s.onload = res;
+      s.onerror = rej;
+      document.head.appendChild(s);
+    });
   }
 
   async function connect() {
     if (!window.FIREBASE_CONFIG) return;
-    const timer = setTimeout(() => { if (mode === 'connecting') { mode = 'local'; renderStatus(); } }, 10000);
+    const timer = setTimeout(() => {
+      if (mode === 'connecting') {
+        mode = 'local';
+        renderStatus();
+      }
+    }, 10000);
     try {
       await loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js');
       await loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js');
@@ -753,13 +1637,23 @@ h1 .a { color: var(--a); } h1 .b { color: var(--b); }
         clearTimeout(timer);
         shared = snap.exists ? snap.data() : {};
         mode = 'live';
-        render(); renderStatus();
-      }, () => { clearTimeout(timer); mode = 'local'; renderStatus(); });
+        render();
+        renderStatus();
+      }, () => {
+        clearTimeout(timer);
+        mode = 'local';
+        renderStatus();
+      });
       saveShared();
-    } catch (_) { clearTimeout(timer); mode = 'local'; renderStatus(); }
+    } catch (_) {
+      clearTimeout(timer);
+      mode = 'local';
+      renderStatus();
+    }
   }
 
-  render(); renderStatus();
+  render();
+  renderStatus();
   connect();
 })();
 </script>
