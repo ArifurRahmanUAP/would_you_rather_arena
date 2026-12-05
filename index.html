@@ -4,247 +4,553 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Would You Rather Arena</title>
-<meta name="description" content="Would You Rather Arena — categories, daily questions, private rooms, personality & streaks. Play alone or with friends.">
-<meta property="og:type" content="website">
+<meta name="description" content="Would You Rather Arena — beautiful personality quiz with daily questions, private rooms and friend challenges.">
 <meta property="og:title" content="Would You Rather Arena">
-<meta property="og:description" content="Answer questions about your nature. Play daily, create private rooms, and see who thinks like you.">
+<meta property="og:description" content="Discover your type. Challenge friends. See how alike you really are.">
 <meta property="og:image" content="https://arifurrahmanuap.github.io/would_you_rather_arena/og-image.png">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#171826">
+<meta name="theme-color" content="#0f1017">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Would%20You%20Rather%20Arena%22%2C%22short_name%22%3A%22WYR%20Arena%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%2311121b%22%2C%22theme_color%22%3A%22%23171826%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%20128%20128'%253E%253Crect%20width%3D'64'%20height%3D'128'%20fill%3D'%2523ff4f6d'%2F%253E%253Crect%20x%3D'64'%20width%3D'64'%20height%3D'128'%20fill%3D'%25231aa6b7'%2F%253E%253C%2Fsvg%253E%22%2C%22sizes%22%3A%22128x128%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%7D%5D%7D">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='16' height='32' fill='%23ff4f6d'/%3E%3Crect x='16' width='16' height='32' fill='%231aa6b7'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:wght@400;500;700&family=DM+Mono:wght@500&display=swap">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=DM+Mono:wght@500&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
 <style>
 :root {
-  --bg: #eef0f7; --ink: #171826; --muted: #5d6078; --line: #d6d9e8; --card: #ffffff;
-  --a: #ff4f6d; --a-soft: #ffd6de; --b: #1aa6b7; --b-soft: #c8eef2;
-  --coin: #171826; --coin-ink: #ffffff; --success: #2fbf71;
+  --bg: #f4f5fb;
+  --bg2: #eef0f8;
+  --ink: #12131c;
+  --muted: #5c6078;
+  --line: #d8dbea;
+  --card: #ffffff;
+  --a: #ff4f6d;
+  --a-soft: #ffe0e6;
+  --b: #0db4c6;
+  --b-soft: #d0f4f8;
+  --coin: #12131c;
+  --coin-ink: #fff;
+  --success: #22c55e;
+  --radius: 20px;
   --display: "Bricolage Grotesque", system-ui, sans-serif;
-  --body: "DM Sans", system-ui, -apple-system, sans-serif;
-  --mono: "DM Mono", ui-monospace, Menlo, monospace;
+  --body: "DM Sans", system-ui, sans-serif;
+  --mono: "DM Mono", ui-monospace, monospace;
+  --shadow: 0 10px 40px -12px rgba(18,19,28,.12);
+  --shadow-lg: 0 20px 50px -15px rgba(18,19,28,.18);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #11121b; --ink: #f1f1f7; --muted: #9a9cb5; --line: #2a2c3d; --card: #1a1b27;
-    --a: #ff6b85; --a-soft: #4a1d29; --b: #2cc4d6; --b-soft: #123c43; --coin: #f1f1f7; --coin-ink: #11121b;
+    --bg: #0f1017; --bg2: #161822; --ink: #f2f3f8; --muted: #9a9eb8;
+    --line: #2a2d3e; --card: #181a24; --a: #ff6b85; --a-soft: #3d1a24;
+    --b: #2dd4e0; --b-soft: #0e3a40; --coin: #f2f3f8; --coin-ink: #0f1017;
+    --shadow: 0 10px 40px -12px rgba(0,0,0,.4);
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #11121b; --ink: #f1f1f7; --muted: #9a9cb5; --line: #2a2c3d; --card: #1a1b27;
-  --a: #ff6b85; --a-soft: #4a1d29; --b: #2cc4d6; --b-soft: #123c43; --coin: #f1f1f7; --coin-ink: #11121b;
+  --bg: #0f1017; --bg2: #161822; --ink: #f2f3f8; --muted: #9a9eb8;
+  --line: #2a2d3e; --card: #181a24; --a: #ff6b85; --a-soft: #3d1a24;
+  --b: #2dd4e0; --b-soft: #0e3a40; --coin: #f2f3f8; --coin-ink: #0f1017;
   color-scheme: dark;
 }
 :root[data-theme="light"] {
-  --bg: #eef0f7; --ink: #171826; --muted: #5d6078; --line: #d6d9e8; --card: #ffffff;
-  --a: #ff4f6d; --a-soft: #ffd6de; --b: #1aa6b7; --b-soft: #c8eef2; --coin: #171826; --coin-ink: #ffffff;
+  --bg: #f4f5fb; --bg2: #eef0f8; --ink: #12131c; --muted: #5c6078;
+  --line: #d8dbea; --card: #ffffff; --a: #ff4f6d; --a-soft: #ffe0e6;
+  --b: #0db4c6; --b-soft: #d0f4f8; --coin: #12131c; --coin-ink: #fff;
   color-scheme: light;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
 [hidden] { display: none !important; }
-body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; min-height: 100dvh; }
-.wrap { max-width: 980px; margin: 0 auto; padding: 20px 16px 48px; display: grid; gap: 18px; }
-header { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
-h1 { margin: 0; font-family: var(--display); font-weight: 800; font-size: clamp(24px, 5vw, 40px); letter-spacing: -.02em; line-height: 1; }
-h1 .a { color: var(--a); } h1 .b { color: var(--b); }
-.header-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.status { font-family: var(--mono); font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 7px; }
-.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
-.dot.live { background: var(--success); box-shadow: 0 0 0 4px color-mix(in srgb, var(--success) 25%, transparent); }
-.icon-btn { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; display: grid; place-items: center; font-size: 16px; }
-.icon-btn:hover { border-color: var(--ink); }
-
-.modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
-.mode-card {
-  background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 20px; cursor: pointer;
-  display: grid; gap: 8px; transition: transform .15s, border-color .15s;
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 15px;
+  line-height: 1.5;
+  min-height: 100dvh;
+  -webkit-font-smoothing: antialiased;
 }
-.mode-card:hover { transform: translateY(-2px); border-color: var(--ink); }
-.mode-card h3 { margin: 0; font-family: var(--display); font-weight: 800; font-size: 18px; }
-.mode-card p { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.4; }
-.mode-card .tag { font-family: var(--mono); font-size: 11px; color: var(--b); }
-
-.banner { background: var(--ink); color: var(--bg); border-radius: 14px; padding: 12px 16px; font-weight: 700; text-align: center; }
-.daily-banner {
-  background: linear-gradient(135deg, var(--a), var(--b)); color: #fff; border-radius: 18px; padding: 18px 20px;
-  display: grid; gap: 6px;
+.wrap {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 24px 18px 60px;
+  display: grid;
+  gap: 22px;
 }
-.daily-banner strong { font-family: var(--display); font-size: 20px; }
-.streak { font-family: var(--mono); font-size: 13px; opacity: .9; }
-
-.cats { display: flex; flex-wrap: wrap; gap: 8px; }
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.logo { display: flex; align-items: center; gap: 12px; }
+.logo-mark {
+  width: 42px; height: 42px; border-radius: 12px; overflow: hidden;
+  display: grid; grid-template-columns: 1fr 1fr;
+  box-shadow: var(--shadow);
+}
+.logo-mark span:first-child { background: var(--a); }
+.logo-mark span:last-child { background: var(--b); }
+h1 {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: clamp(22px, 4.5vw, 32px);
+  letter-spacing: -.03em;
+  line-height: 1.1;
+}
+h1 .a { color: var(--a); }
+h1 .b { color: var(--b); }
+.header-actions { display: flex; align-items: center; gap: 10px; }
+.status {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+  display: flex; align-items: center; gap: 7px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  padding: 6px 12px;
+  border-radius: 99px;
+}
+.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
+.dot.live { background: var(--success); box-shadow: 0 0 0 3px color-mix(in srgb, var(--success) 28%, transparent); }
+.icon-btn {
+  width: 40px; height: 40px; border-radius: 12px;
+  border: 1px solid var(--line); background: var(--card); color: var(--ink);
+  cursor: pointer; display: grid; place-items: center; font-size: 16px;
+  transition: border-color .15s, transform .12s;
+}
+.icon-btn:hover { border-color: var(--ink); transform: scale(1.04); }
+.surface {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.daily {
+  background: linear-gradient(135deg, #ff4f6d 0%, #ff7a8f 45%, #0db4c6 100%);
+  color: #fff;
+  border-radius: 24px;
+  padding: 22px 24px;
+  display: grid;
+  gap: 10px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: var(--shadow-lg);
+}
+.daily::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 90% 20%, rgba(255,255,255,.18), transparent 50%);
+  pointer-events: none;
+}
+.daily-label {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  opacity: .85;
+}
+.daily-q {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: clamp(18px, 3.2vw, 24px);
+  line-height: 1.25;
+  text-wrap: balance;
+}
+.daily-meta {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+.streak-pill {
+  background: rgba(255,255,255,.2);
+  backdrop-filter: blur(8px);
+  padding: 5px 12px;
+  border-radius: 99px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.btn-daily {
+  background: #fff;
+  color: #12131c;
+  border: 0;
+  border-radius: 99px;
+  padding: 11px 20px;
+  font: 700 14px var(--body);
+  cursor: pointer;
+  transition: transform .12s;
+}
+.btn-daily:hover { transform: scale(1.03); }
+.modes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px;
+}
+.mode {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 20px 18px;
+  cursor: pointer;
+  display: grid;
+  gap: 8px;
+  transition: transform .18s, border-color .18s, box-shadow .18s;
+  position: relative;
+  overflow: hidden;
+}
+.mode:hover {
+  transform: translateY(-4px);
+  border-color: color-mix(in srgb, var(--b) 50%, var(--line));
+  box-shadow: var(--shadow);
+}
+.mode .tag {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--b);
+  font-weight: 500;
+}
+.mode h3 {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 18px;
+  letter-spacing: -.02em;
+}
+.mode p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+.section-title {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 22px;
+  margin: 0 0 4px;
+  letter-spacing: -.02em;
+}
+.cats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
 .cat {
-  border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 99px;
-  padding: 8px 14px; font: 500 13px var(--body); cursor: pointer;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  border-radius: 99px;
+  padding: 10px 16px;
+  font: 600 13px var(--body);
+  cursor: pointer;
+  transition: all .15s;
 }
-.cat.active { background: var(--ink); color: var(--bg); border-color: var(--ink); }
-
-.progress { display: flex; gap: 4px; }
-.progress span { flex: 1; height: 6px; border-radius: 3px; background: var(--line); }
+.cat:hover, .cat.active {
+  background: var(--ink);
+  color: var(--bg);
+  border-color: var(--ink);
+}
+.progress { display: flex; gap: 5px; }
+.progress span {
+  flex: 1; height: 5px; border-radius: 3px; background: var(--line); transition: background .25s;
+}
 .progress span.done-a { background: var(--a); }
 .progress span.done-b { background: var(--b); }
 .progress span.now { outline: 2px solid var(--ink); outline-offset: 1px; }
-
-.qhead { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
-.qnum { font-family: var(--mono); font-size: 13px; color: var(--muted); letter-spacing: .06em; text-transform: uppercase; }
-.prompt { font-family: var(--display); font-weight: 600; font-size: clamp(18px, 3vw, 24px); margin: 0; }
-
-.arena { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.opt {
-  position: relative; overflow: hidden; min-height: clamp(180px, 32vw, 300px);
-  border: 0; border-radius: 22px; cursor: pointer; text-align: left; padding: 22px;
-  display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
-  color: #fff; font: inherit; isolation: isolate; min-width: 0;
-  transition: transform .15s, filter .2s, box-shadow .2s;
+.qhead {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap;
 }
-.opt.a { background: var(--a); } .opt.b { background: var(--b); }
-.opt:hover { transform: translateY(-3px); box-shadow: 0 12px 28px rgba(0,0,0,.12); }
+.prompt {
+  font-family: var(--display); font-weight: 700;
+  font-size: clamp(18px, 3vw, 23px); margin: 0; letter-spacing: -.01em;
+}
+.qnum {
+  font-family: var(--mono); font-size: 12px; color: var(--muted);
+  letter-spacing: .06em; text-transform: uppercase;
+}
+.arena {
+  position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+}
+.opt {
+  position: relative; overflow: hidden; min-height: clamp(190px, 34vw, 300px);
+  border: 0; border-radius: 22px; cursor: pointer; text-align: left; padding: 24px;
+  display: flex; flex-direction: column; justify-content: space-between; gap: 16px;
+  color: #fff; font: inherit; isolation: isolate; min-width: 0;
+  transition: transform .18s, filter .25s, box-shadow .18s;
+  box-shadow: 0 8px 30px -8px rgba(0,0,0,.2);
+}
+.opt.a { background: linear-gradient(160deg, #ff4f6d, #ff6b85); }
+.opt.b { background: linear-gradient(160deg, #0db4c6, #2dd4e0); }
+.opt:hover { transform: translateY(-4px); box-shadow: 0 16px 40px -10px rgba(0,0,0,.25); }
 .opt:active { transform: scale(.98); }
-.opt .label { font-family: var(--display); font-weight: 800; font-size: clamp(20px, 3.4vw, 34px); line-height: 1.05; }
-.opt .key { font-family: var(--mono); font-size: 12px; opacity: .8; }
-.opt .fill { position: absolute; inset: auto 0 0 0; height: 0; background: rgba(0,0,0,.22); z-index: -1; transition: height .8s cubic-bezier(.2,.8,.2,1); }
+.opt .label {
+  font-family: var(--display); font-weight: 800;
+  font-size: clamp(21px, 3.5vw, 34px); line-height: 1.08; letter-spacing: -.015em; text-wrap: balance;
+}
+.opt .key { font-family: var(--mono); font-size: 11px; opacity: .75; letter-spacing: .04em; }
+.opt .fill {
+  position: absolute; inset: auto 0 0 0; height: 0;
+  background: rgba(0,0,0,.2); z-index: -1;
+  transition: height .85s cubic-bezier(.2,.8,.2,1);
+}
 .opt .result { display: none; align-items: baseline; gap: 10px; flex-wrap: wrap; }
-.opt .pct { font-family: var(--display); font-weight: 800; font-size: clamp(40px, 7vw, 78px); line-height: .9; }
-.opt .count { font-family: var(--mono); font-size: 13px; opacity: .9; }
-.opt .mine { position: absolute; top: 14px; right: 14px; background: #fff; color: var(--ink); font-family: var(--mono); font-size: 11px; padding: 5px 9px; border-radius: 99px; display: none; }
+.opt .pct {
+  font-family: var(--display); font-weight: 800;
+  font-size: clamp(42px, 8vw, 80px); line-height: .9; font-variant-numeric: tabular-nums;
+}
+.opt .count { font-family: var(--mono); font-size: 12px; opacity: .9; }
+.opt .mine {
+  position: absolute; top: 14px; right: 14px;
+  background: #fff; color: #12131c;
+  font-family: var(--mono); font-size: 10px;
+  padding: 5px 10px; border-radius: 99px;
+  letter-spacing: .06em; text-transform: uppercase; display: none; font-weight: 600;
+}
 .voted .opt .result { display: flex; }
 .voted .opt .key { display: none; }
-.voted .opt:not(.picked) { filter: saturate(.55) brightness(.92); }
+.voted .opt:not(.picked) { filter: saturate(.5) brightness(.88); }
 .voted .opt.picked .mine { display: block; }
-
 .or {
   position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
-  width: 56px; height: 56px; border-radius: 50%; background: var(--coin); color: var(--coin-ink);
-  display: grid; place-items: center; font-family: var(--display); font-weight: 800; font-size: 17px;
+  width: 58px; height: 58px; border-radius: 50%;
+  background: var(--coin); color: var(--coin-ink);
+  display: grid; place-items: center;
+  font-family: var(--display); font-weight: 800; font-size: 16px;
   border: 5px solid var(--bg); pointer-events: none; z-index: 2;
-  transition: transform .35s cubic-bezier(.34,1.56,.64,1);
+  transition: transform .4s cubic-bezier(.34,1.56,.64,1);
+  box-shadow: 0 4px 20px rgba(0,0,0,.15);
 }
 .or.spin { transform: translate(-50%, -50%) rotate(360deg); }
-
-.controls { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.controls {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+}
 .btn {
-  border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 99px;
-  padding: 11px 18px; font: 500 14px var(--body); cursor: pointer;
+  border: 1px solid var(--line); background: var(--card); color: var(--ink);
+  border-radius: 99px; padding: 11px 18px; font: 600 14px var(--body); cursor: pointer; transition: all .15s;
 }
 .btn:hover { border-color: var(--ink); }
-.btn.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); font-weight: 700; }
+.btn.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.btn.primary:hover { filter: brightness(1.1); }
 .btn:disabled { opacity: .4; cursor: default; }
-.btn.fb { background: #1877f2; color: #fff; border-color: #1877f2; font-weight: 700; text-decoration: none; display: inline-block; }
-.reaction { font-size: 14px; color: var(--muted); min-height: 1.4em; flex: 1 1 180px; text-align: center; }
-
-.summary { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 24px; display: grid; gap: 20px; }
-.summary h2 { margin: 0; font-family: var(--display); font-weight: 800; font-size: clamp(24px, 4vw, 36px); }
-.score { font-family: var(--display); font-weight: 800; font-size: clamp(48px, 9vw, 88px); line-height: .9; }
-.score small { font-size: .35em; color: var(--muted); }
-.ptype { display: grid; gap: 6px; padding: 16px 18px; border-radius: 16px; background: var(--b-soft); }
-.ptype-label { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-.ptype strong { font-family: var(--display); font-weight: 800; font-size: clamp(22px, 3.4vw, 28px); color: var(--b); }
-.dims { display: grid; gap: 10px; margin-top: 6px; }
-.dim-labels { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
-.dim-bar { height: 9px; border-radius: 99px; background: var(--line); overflow: hidden; }
-.dim-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--a), var(--b)); transition: width .7s; }
+.btn.fb {
+  background: #1877f2; color: #fff; border-color: #1877f2;
+  font-weight: 700; text-decoration: none; display: inline-flex; align-items: center;
+}
+.reaction {
+  font-size: 14px; color: var(--muted); min-height: 1.4em; flex: 1 1 180px; text-align: center;
+}
+.challenge-banner {
+  background: linear-gradient(90deg, var(--a-soft), var(--b-soft));
+  border: 1px solid var(--line); border-radius: 16px; padding: 14px 18px;
+  display: flex; align-items: center; gap: 12px; font-weight: 600; font-size: 14px;
+}
+.challenge-banner .icon { font-size: 20px; }
+.summary {
+  background: var(--card); border: 1px solid var(--line); border-radius: 24px;
+  padding: 28px 24px; display: grid; gap: 24px; box-shadow: var(--shadow);
+}
+.summary h2 {
+  margin: 0; font-family: var(--display); font-weight: 800;
+  font-size: clamp(24px, 4vw, 34px); letter-spacing: -.02em;
+}
+.score {
+  font-family: var(--display); font-weight: 800;
+  font-size: clamp(52px, 10vw, 90px); line-height: .9; font-variant-numeric: tabular-nums;
+}
+.score small { font-size: .34em; color: var(--muted); }
+.ptype {
+  background: var(--b-soft); border-radius: 18px; padding: 18px 20px; display: grid; gap: 8px;
+}
+.ptype-label {
+  font-family: var(--mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted);
+}
+.ptype strong {
+  font-family: var(--display); font-weight: 800;
+  font-size: clamp(22px, 3.5vw, 28px); color: var(--b);
+}
+.dims { display: grid; gap: 12px; margin-top: 8px; }
+.dim-labels {
+  display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); font-weight: 500;
+}
+.dim-bar { height: 8px; border-radius: 99px; background: var(--line); overflow: hidden; }
+.dim-fill {
+  height: 100%; border-radius: 99px;
+  background: linear-gradient(90deg, var(--a), var(--b));
+  transition: width .8s cubic-bezier(.2,.8,.2,1);
+}
 .badges { display: flex; flex-wrap: wrap; gap: 8px; }
-.badge { font-family: var(--mono); font-size: 11px; padding: 6px 11px; border-radius: 99px; background: var(--line); }
-.badge.earned { background: color-mix(in srgb, var(--b) 18%, var(--card)); color: var(--b); font-weight: 600; }
-
-.list { display: grid; gap: 6px; }
-.row { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; padding: 9px 0; border-top: 1px solid var(--line); }
+.badge {
+  font-family: var(--mono); font-size: 11px; padding: 6px 12px; border-radius: 99px; background: var(--line); color: var(--ink);
+}
+.badge.earned {
+  background: color-mix(in srgb, var(--b) 16%, var(--card)); color: var(--b); font-weight: 600;
+}
+.compare-box {
+  background: var(--bg2); border-radius: 18px; padding: 20px; display: grid; gap: 16px;
+}
+.compare-score { text-align: center; padding: 12px 0; }
+.compare-score .big {
+  font-family: var(--display); font-weight: 800;
+  font-size: clamp(40px, 8vw, 64px); color: var(--a); line-height: 1;
+}
+.compare-score .sub { color: var(--muted); font-size: 14px; margin-top: 4px; }
+.compare-list { display: grid; gap: 8px; }
+.compare-row {
+  display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: center;
+  padding: 12px 14px; background: var(--card); border-radius: 14px; border: 1px solid var(--line); font-size: 13px;
+}
+.compare-row .you, .compare-row .them { font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+.compare-row .you { color: var(--a); text-align: right; }
+.compare-row .them { color: var(--b); }
+.compare-row .vs {
+  font-family: var(--mono); font-size: 10px; color: var(--muted);
+  background: var(--line); width: 28px; height: 28px; border-radius: 50%;
+  display: grid; place-items: center;
+}
+.compare-row.same {
+  border-color: color-mix(in srgb, var(--success) 40%, var(--line));
+  background: color-mix(in srgb, var(--success) 6%, var(--card));
+}
+.compare-row.same .vs { background: var(--success); color: #fff; }
+.sharebox {
+  display: grid; grid-template-columns: minmax(0, 260px) 1fr; gap: 20px; align-items: start;
+}
+.sharebox canvas { width: 100%; aspect-ratio: 1; border-radius: 16px; box-shadow: var(--shadow); }
+.sharebox .acts { display: grid; gap: 10px; justify-items: start; }
+.sharebox h3 { margin: 0 0 4px; font-family: var(--display); font-weight: 800; font-size: 18px; }
+.list { display: grid; gap: 4px; }
+.row {
+  display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center;
+  padding: 11px 0; border-top: 1px solid var(--line);
+}
 .row .what b { display: block; font-weight: 700; }
 .row .what span { font-size: 13px; color: var(--muted); }
-.tag { font-family: var(--mono); font-size: 11px; padding: 4px 9px; border-radius: 99px; white-space: nowrap; }
-.tag.with { background: var(--b-soft); } .tag.against { background: var(--a-soft); } .tag.solo { background: var(--line); }
-
-.sharebox { display: grid; grid-template-columns: minmax(0, 280px) 1fr; gap: 18px; align-items: center; }
-.sharebox canvas { width: 100%; aspect-ratio: 1; border-radius: 14px; box-shadow: 0 8px 24px rgba(0,0,0,.08); }
-.sharebox .acts { display: grid; gap: 9px; justify-items: start; }
-@media (max-width: 620px) { .sharebox { grid-template-columns: 1fr; } .arena { grid-template-columns: 1fr; } .opt { min-height: 140px; } }
-
-.room-box { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 20px; display: grid; gap: 12px; }
-.room-code { font-family: var(--display); font-weight: 800; font-size: 32px; letter-spacing: .12em; }
+.tag {
+  font-family: var(--mono); font-size: 11px; padding: 4px 10px; border-radius: 99px; white-space: nowrap;
+}
+.tag.with { background: var(--b-soft); color: var(--ink); }
+.tag.against { background: var(--a-soft); color: var(--ink); }
+.tag.solo { background: var(--line); }
+.room-box {
+  background: var(--card); border: 1px solid var(--line); border-radius: 20px;
+  padding: 24px; display: grid; gap: 16px; box-shadow: var(--shadow);
+}
+.room-code {
+  font-family: var(--display); font-weight: 800; font-size: 36px; letter-spacing: .15em;
+  text-align: center; padding: 12px; background: var(--bg2); border-radius: 14px;
+}
 .players-list { display: grid; gap: 6px; }
-.player-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
-
+.player-row {
+  display: flex; justify-content: space-between; padding: 10px 0;
+  border-bottom: 1px solid var(--line); font-size: 14px;
+}
 .note { font-size: 13px; color: var(--muted); text-align: center; }
-.friendres { background: var(--a); color: #fff; border-radius: 16px; padding: 16px 18px; display: grid; gap: 4px; }
-.friendres strong { font-family: var(--display); font-weight: 800; font-size: clamp(26px, 5vw, 40px); }
-.back-link { font-size: 14px; color: var(--muted); cursor: pointer; background: none; border: 0; padding: 0; font-family: var(--body); }
-.back-link:hover { color: var(--ink); }
+.back {
+  font-size: 14px; color: var(--muted); background: none; border: 0; padding: 0;
+  cursor: pointer; font-family: var(--body); display: inline-flex; align-items: center; gap: 4px;
+}
+.back:hover { color: var(--ink); }
+.how-challenge {
+  background: var(--bg2); border-radius: 16px; padding: 16px 18px;
+  font-size: 13px; color: var(--muted); line-height: 1.55; display: grid; gap: 6px;
+}
+.how-challenge strong { color: var(--ink); }
+@media (max-width: 640px) {
+  .arena { grid-template-columns: 1fr; }
+  .opt { min-height: 150px; padding: 20px; }
+  .sharebox { grid-template-columns: 1fr; }
+  .compare-row { grid-template-columns: 1fr; gap: 6px; text-align: center; }
+  .compare-row .you { text-align: center; }
+  .compare-row .vs { margin: 0 auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .opt, .opt .fill, .or, .dim-fill, .mode { transition: none; }
+}
 </style>
 </head>
 <body>
 <main class="wrap">
   <header>
-    <h1>Would you <span class="a">rather</span> <span class="b">…</span></h1>
-    <div class="header-right">
-      <div class="status" role="status"><span class="dot" id="dot"></span><span id="statusText">Connecting…</span></div>
-      <button class="icon-btn" id="themeBtn" type="button" title="Theme">◐</button>
+    <div class="logo">
+      <div class="logo-mark"><span></span><span></span></div>
+      <h1>Would you <span class="a">rather</span></h1>
+    </div>
+    <div class="header-actions">
+      <div class="status" role="status">
+        <span class="dot" id="dot"></span>
+        <span id="statusText">Connecting…</span>
+      </div>
+      <button class="icon-btn" id="themeBtn" type="button" title="Toggle theme">◐</button>
     </div>
   </header>
 
   <section id="home">
-    <div class="daily-banner" id="dailyBanner">
-      <strong>Daily Would You Rather</strong>
-      <div id="dailyQuestionText">Loading today’s question…</div>
-      <div class="streak" id="streakText"></div>
-      <button class="btn primary" id="playDaily" style="margin-top:8px;justify-self:start">Answer today’s question</button>
+    <div class="daily">
+      <div class="daily-label">Today’s Question</div>
+      <div class="daily-q" id="dailyQuestionText">Loading…</div>
+      <div class="daily-meta">
+        <span class="streak-pill" id="streakText">Start your streak</span>
+        <button class="btn-daily" id="playDaily">Answer now →</button>
+      </div>
     </div>
-
     <div class="modes">
-      <div class="mode-card" data-mode="classic">
-        <div class="tag">12 QUESTIONS</div>
+      <div class="mode" data-mode="classic">
+        <div class="tag">12 Questions</div>
         <h3>Classic Arena</h3>
-        <p>The original nature quiz. See how you match the crowd and discover your type.</p>
+        <p>The original personality quiz. Match the crowd and discover your type.</p>
       </div>
-      <div class="mode-card" data-mode="categories">
-        <div class="tag">PACKS</div>
+      <div class="mode" data-mode="categories">
+        <div class="tag">Packs</div>
         <h3>Categories</h3>
-        <p>Love, Friendship, Lifestyle, Funny, Deep questions and more.</p>
+        <p>Love, Friendship, Lifestyle, Funny & Deep question packs.</p>
       </div>
-      <div class="mode-card" data-mode="room">
-        <div class="tag">MULTIPLAYER</div>
+      <div class="mode" data-mode="room">
+        <div class="tag">Multiplayer</div>
         <h3>Private Room</h3>
-        <p>Create a room, share the code, and play with friends in real time.</p>
+        <p>Create a room, share the code, play together in real time.</p>
       </div>
-      <div class="mode-card" data-mode="challenge">
-        <div class="tag">SOCIAL</div>
+      <div class="mode" data-mode="challenge">
+        <div class="tag">Social</div>
         <h3>Friend Challenge</h3>
-        <p>Send a link with your answers. Friends play and see how alike you are.</p>
+        <p>Send your answers as a challenge. See how alike you really are.</p>
       </div>
     </div>
   </section>
 
   <section id="catSelect" hidden>
-    <button class="back-link" id="backFromCat">← Back</button>
-    <h2 style="font-family:var(--display);font-weight:800;margin:0">Choose a category</h2>
+    <button class="back" id="backFromCat">← Home</button>
+    <h2 class="section-title">Choose a category</h2>
     <div class="cats" id="catList"></div>
   </section>
 
   <section id="roomLobby" hidden>
-    <button class="back-link" id="backFromRoom">← Back</button>
+    <button class="back" id="backFromRoom">← Home</button>
     <div class="room-box">
-      <h2 style="font-family:var(--display);font-weight:800;margin:0">Private Room</h2>
+      <h2 class="section-title" style="margin:0">Private Room</h2>
       <div id="roomCreate">
-        <p style="color:var(--muted);margin:0 0 12px">Create a room and share the code with friends.</p>
+        <p style="color:var(--muted);margin:0 0 14px;font-size:14px">Create a room and share the 6-letter code with friends.</p>
         <button class="btn primary" id="createRoomBtn">Create Room</button>
-        <div style="margin-top:16px">
-          <label style="font-size:13px;font-weight:700">Or join with code</label>
-          <div style="display:flex;gap:8px;margin-top:6px">
-            <input type="text" id="joinCode" maxlength="6" placeholder="ABC123" style="flex:1;padding:11px 13px;border-radius:11px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:500 16px var(--mono);text-transform:uppercase">
+        <div style="margin-top:20px">
+          <label style="font-size:13px;font-weight:600">Or join with code</label>
+          <div style="display:flex;gap:10px;margin-top:8px">
+            <input type="text" id="joinCode" maxlength="6" placeholder="ABC123"
+              style="flex:1;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 16px var(--mono);text-transform:uppercase;letter-spacing:.1em">
             <button class="btn primary" id="joinRoomBtn">Join</button>
           </div>
         </div>
       </div>
       <div id="roomActive" hidden>
-        <div>Room code</div>
+        <div style="text-align:center;color:var(--muted);font-size:13px">Room code</div>
         <div class="room-code" id="roomCodeDisplay"></div>
         <div class="players-list" id="roomPlayers"></div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+        <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:8px">
           <button class="btn primary" id="startRoomBtn">Start Game</button>
           <button class="btn" id="copyRoomLink">Copy invite link</button>
           <button class="btn" id="leaveRoomBtn">Leave</button>
@@ -254,13 +560,30 @@ h1 .a { color: var(--a); } h1 .b { color: var(--b); }
     </div>
   </section>
 
+  <section id="challengeHow" hidden>
+    <button class="back" id="backFromHow">← Home</button>
+    <div class="surface" style="padding:24px;display:grid;gap:18px">
+      <h2 class="section-title" style="margin:0">Friend Challenge</h2>
+      <div class="how-challenge">
+        <div><strong>1.</strong> Answer the 12 Classic questions yourself.</div>
+        <div><strong>2.</strong> On the results screen, copy your challenge link or share to Facebook.</div>
+        <div><strong>3.</strong> Your friend opens the link, answers the same questions.</div>
+        <div><strong>4.</strong> They instantly see a side-by-side comparison of both of your answers.</div>
+      </div>
+      <button class="btn primary" id="startChallengeBtn">Start answering →</button>
+    </div>
+  </section>
+
   <section id="game" hidden>
-    <button class="back-link" id="backFromGame">← Home</button>
+    <button class="back" id="backFromGame">← Home</button>
     <div class="progress" id="progress"></div>
-    <div class="banner" id="challengeBanner" hidden>A friend challenged you. Answer all questions to see how alike you are.</div>
+    <div class="challenge-banner" id="challengeBanner" hidden>
+      <span class="icon">⚔️</span>
+      <span>A friend challenged you. Answer all 12 to unlock the full comparison.</span>
+    </div>
     <div class="qhead">
-      <p class="prompt" id="gamePrompt">Which is more like you?</p>
-      <span class="qnum" id="qnum">Question 1</span>
+      <p class="prompt">Which is more like you?</p>
+      <span class="qnum" id="qnum">Question 1 of 12</span>
     </div>
     <div class="arena" id="arena">
       <button class="opt a" id="optA" type="button">
@@ -287,37 +610,45 @@ h1 .a { color: var(--a); } h1 .b { color: var(--b); }
   </section>
 
   <section class="summary" id="summary" hidden>
-    <div class="friendres" id="friendRes" hidden></div>
+    <div class="compare-box" id="compareBox" hidden>
+      <div class="compare-score">
+        <div class="big" id="comparePct">0%</div>
+        <div class="sub" id="compareSub">alike</div>
+      </div>
+      <div class="compare-list" id="compareList"></div>
+    </div>
     <div class="ptype" id="ptype">
       <span class="ptype-label">Your type</span>
       <strong id="ptypeName"></strong>
-      <span id="ptypeDesc" style="color:var(--muted);font-size:14px"></span>
+      <span id="ptypeDesc" style="color:var(--muted);font-size:14px;line-height:1.45"></span>
       <div class="dims" id="dims"></div>
     </div>
     <div>
       <h2 id="sumTitle">You're done.</h2>
       <div class="score" id="sumScore"></div>
-      <p id="sumText" style="color:var(--muted);margin:0"></p>
+      <p id="sumText" style="color:var(--muted);margin:8px 0 0;max-width:50ch"></p>
     </div>
     <div>
-      <div class="ptype-label" style="margin-bottom:8px">Achievements</div>
+      <div class="ptype-label" style="margin-bottom:10px">Achievements</div>
       <div class="badges" id="badges"></div>
     </div>
     <div class="sharebox">
-      <canvas id="card" width="1080" height="1080"></canvas>
+      <canvas id="card" width="1080" height="1080" aria-label="Score card"></canvas>
       <div class="acts">
-        <h3 style="margin:0;font-family:var(--display);font-weight:800;font-size:20px">Share your result</h3>
-        <button class="btn primary" id="saveCard">Save / share image</button>
-        <button class="btn" id="copyCaption">Copy caption</button>
+        <h3>Challenge a friend</h3>
+        <p style="margin:0;font-size:13px;color:var(--muted);line-height:1.45">
+          Copy the link below. When your friend finishes, they will see a full comparison with your answers.
+        </p>
+        <button class="btn primary" id="copyChallenge">Copy challenge link</button>
+        <button class="btn" id="saveCard">Save score image</button>
         <a class="btn fb" id="fbShare" href="#" target="_blank" rel="noopener">Share on Facebook</a>
-        <button class="btn" id="review">Change answers</button>
+        <button class="btn" id="review">Change my answers</button>
         <button class="btn" id="goHome">Back to home</button>
       </div>
     </div>
     <div class="note" id="shareNote"></div>
     <div class="list" id="sumList"></div>
   </section>
-
   <p class="note" id="footNote"></p>
 </main>
 
@@ -407,7 +738,6 @@ window.FIREBASE_CONFIG = {
       ]
     }
   };
-
   const DAILY_POOL = [
     { id: 'day01', a: 'Know how I die', b: 'Know when I die' },
     { id: 'day02', a: 'Always be slightly too hot', b: 'Always be slightly too cold' },
@@ -421,14 +751,12 @@ window.FIREBASE_CONFIG = {
     { id: 'day10', a: 'Be a morning person forever', b: 'Be a night owl forever' },
     ...PACKS.classic.qs, ...PACKS.funny.qs, ...PACKS.deep.qs
   ];
-
   const $ = id => document.getElementById(id);
-  const LS_PICKS = 'wyr-picks-v2';
-  const LS_SYNC = 'wyr-sync-v2';
+  const LS_PICKS = 'wyr-picks-v3';
+  const LS_SYNC = 'wyr-sync-v3';
   const LS_THEME = 'wyr-theme';
   const LS_STREAK = 'wyr-streak-v1';
   const SHARE_URL = location.origin + location.pathname.replace(/index\.html$/, '');
-
   let currentPack = 'classic';
   let Q = PACKS.classic.qs;
   let my = {};
@@ -441,14 +769,11 @@ window.FIREBASE_CONFIG = {
   let gameMode = 'classic';
   let friendPicks = null;
   let roomId = null;
-  let roomData = null;
   let roomUnsub = null;
   let confettiFired = false;
   let sum = null;
-
   try { my = JSON.parse(localStorage.getItem(LS_PICKS) || '{}') || {}; } catch {}
   try { synced = JSON.parse(localStorage.getItem(LS_SYNC) || '{}') || {}; } catch {}
-
   function applyTheme(pref) {
     const root = document.documentElement;
     if (pref === 'light' || pref === 'dark') root.setAttribute('data-theme', pref);
@@ -463,10 +788,9 @@ window.FIREBASE_CONFIG = {
     themePref = order[(order.indexOf(themePref) + 1) % 3];
     applyTheme(themePref);
   };
-
   function todayKey() {
     const d = new Date();
-    return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
   }
   function dailyQuestion() {
     const key = todayKey();
@@ -482,14 +806,12 @@ window.FIREBASE_CONFIG = {
     const today = todayKey();
     const s = getStreak();
     if (s.last === today) return s;
-    const yesterday = new Date();
-    yesterday.setDate(yesterday.getDate() - 1);
-    const yKey = yesterday.getFullYear() + '-' + String(yesterday.getMonth()+1).padStart(2,'0') + '-' + String(yesterday.getDate()).padStart(2,'0');
+    const y = new Date(); y.setDate(y.getDate() - 1);
+    const yKey = `${y.getFullYear()}-${String(y.getMonth()+1).padStart(2,'0')}-${String(y.getDate()).padStart(2,'0')}`;
     const next = { count: s.last === yKey ? s.count + 1 : 1, last: today };
     try { localStorage.setItem(LS_STREAK, JSON.stringify(next)); } catch {}
     return next;
   }
-
   function computePersonality(picks) {
     const score = (ids, side) => ids.filter(id => picks[id] === side).length;
     const social = (score(['q04','q07','q10'], 'a') / 3) * 100;
@@ -501,10 +823,10 @@ window.FIREBASE_CONFIG = {
     const planLabel = planner >= 50 ? 'Planner' : 'Free Spirit';
     const name = `The ${socialLabel} ${planLabel}`;
     const TYPES = {
-      'The Social Planner': 'Outgoing and organised. You bring people together and make sure it happens.',
-      'The Social Free Spirit': 'Spontaneous and fun. You turn ordinary days into stories.',
+      'The Social Planner': 'Outgoing and organised. You bring people together and make sure things actually happen.',
+      'The Social Free Spirit': 'Spontaneous and fun. You turn ordinary days into stories worth telling.',
       'The Quiet Planner': 'Calm and reliable. You think ahead so others don’t have to.',
-      'The Quiet Free Spirit': 'Easygoing and independent. You follow your own rhythm.'
+      'The Quiet Free Spirit': 'Easygoing and independent. You follow your own rhythm without apology.'
     };
     return {
       name, desc: TYPES[name] || 'A unique mix of traits.',
@@ -517,13 +839,12 @@ window.FIREBASE_CONFIG = {
       ]
     };
   }
-
   function computeBadges(withCrowd, counted) {
     const badges = [];
     const ratio = counted ? withCrowd / counted : 0;
     const streak = getStreak();
     badges.push({ label: '✓ Finished', earned: true });
-    if (streak.count >= 3) badges.push({ label: `${streak.count}-day streak`, earned: true });
+    if (streak.count >= 2) badges.push({ label: `${streak.count}-day streak`, earned: true });
     if (ratio >= 0.75) badges.push({ label: 'Crowd Favourite', earned: true });
     if (ratio > 0 && ratio < 0.35) badges.push({ label: 'Rare Thinker', earned: true });
     if (gameMode === 'daily') badges.push({ label: 'Daily Player', earned: true });
@@ -531,19 +852,16 @@ window.FIREBASE_CONFIG = {
     if (roomId) badges.push({ label: 'Room Player', earned: true });
     return badges;
   }
-
   function show(id) {
-    ['home','catSelect','roomLobby','game','summary'].forEach(s => $(s).hidden = s !== id);
+    ['home','catSelect','roomLobby','challengeHow','game','summary'].forEach(s => { $(s).hidden = s !== id; });
   }
-
   function renderHome() {
     show('home');
     const dq = dailyQuestion();
-    $('dailyQuestionText').textContent = `${dq.a}  OR  ${dq.b}`;
+    $('dailyQuestionText').textContent = `${dq.a}  or  ${dq.b}`;
     const s = getStreak();
-    $('streakText').textContent = s.count > 0 ? `Current streak: ${s.count} day${s.count > 1 ? 's' : ''}` : 'Start your streak today';
+    $('streakText').textContent = s.count > 0 ? `🔥 ${s.count}-day streak` : 'Start your streak today';
   }
-
   function renderCatSelect() {
     show('catSelect');
     const list = $('catList');
@@ -557,48 +875,45 @@ window.FIREBASE_CONFIG = {
       list.appendChild(btn);
     });
   }
-
-  function startPack(key) {
+  function startPack(key, isChallenge = false) {
     currentPack = key;
     Q = PACKS[key].qs;
     my = {};
     idx = 0;
-    gameMode = key === 'classic' ? 'classic' : 'category';
+    gameMode = isChallenge ? 'challenge' : (key === 'classic' ? 'classic' : 'category');
     confettiFired = false;
-    friendPicks = null;
-    $('challengeBanner').hidden = true;
+    if (!isChallenge) friendPicks = null;
+    $('challengeBanner').hidden = !isChallenge;
     show('game');
     renderGame();
   }
-
   function startDaily() {
-    const dq = dailyQuestion();
-    Q = [dq];
+    Q = [dailyQuestion()];
     my = {};
     idx = 0;
     gameMode = 'daily';
     confettiFired = false;
+    friendPicks = null;
     updateStreak();
     show('game');
     renderGame();
   }
-
   function checkChallenge() {
-    const m = /^#with-([a-z0-9-]+)$/i.exec(location.hash || '');
-    if (!m) return;
-    const code = m[1];
-    if (code.length === 12 && /^[ab-]+$/.test(code)) {
-      friendPicks = {};
-      PACKS.classic.qs.forEach((q, i) => {
-        const c = code[i];
-        if (c === 'a' || c === 'b') friendPicks[q.id] = c;
-      });
-      startPack('classic');
-      gameMode = 'challenge';
-      $('challengeBanner').hidden = false;
-    }
+    const m = /^#with-([ab-]{12})$/.exec(location.hash || '');
+    if (!m) return false;
+    friendPicks = {};
+    PACKS.classic.qs.forEach((q, i) => {
+      const c = m[1][i];
+      if (c === 'a' || c === 'b') friendPicks[q.id] = c;
+    });
+    if (Object.keys(friendPicks).length === 0) return false;
+    startPack('classic', true);
+    return true;
   }
-
+  function challengeUrl() {
+    const code = PACKS.classic.qs.map(q => my[q.id] || '-').join('');
+    return SHARE_URL + '#with-' + code;
+  }
   function tally(qid) {
     let a = 0, b = 0;
     if (shared && currentPack === 'classic') {
@@ -616,7 +931,6 @@ window.FIREBASE_CONFIG = {
     }
     return { a, b, total: a + b };
   }
-
   function renderProgress() {
     const p = $('progress');
     p.textContent = '';
@@ -627,12 +941,9 @@ window.FIREBASE_CONFIG = {
       p.appendChild(s);
     });
   }
-
   function renderGame() {
     renderProgress();
-    const done = idx >= Q.length;
-    if (done) return renderSummary();
-
+    if (idx >= Q.length) return renderSummary();
     const q = Q[idx];
     const pick = my[q.id];
     $('qnum').textContent = Q.length === 1 ? 'Daily Question' : `Question ${idx + 1} of ${Q.length}`;
@@ -641,7 +952,6 @@ window.FIREBASE_CONFIG = {
     $('arena').classList.toggle('voted', !!pick);
     $('optA').classList.toggle('picked', pick === 'a');
     $('optB').classList.toggle('picked', pick === 'b');
-
     if (pick) {
       const t = tally(q.id);
       const pa = t.total ? Math.round(100 * t.a / t.total) : 0;
@@ -656,20 +966,48 @@ window.FIREBASE_CONFIG = {
     } else {
       $('fillA').style.height = '0';
       $('fillB').style.height = '0';
-      $('reaction').textContent = 'Pick one';
+      $('reaction').textContent = 'Pick one. No skipping.';
     }
     $('prev').disabled = idx === 0;
     $('next').disabled = !pick;
     $('next').textContent = idx === Q.length - 1 ? 'See results →' : 'Next →';
   }
-
   function renderSummary() {
     show('summary');
+    const compareBox = $('compareBox');
+    if (friendPicks) {
+      let same = 0, both = 0;
+      const rows = [];
+      Q.forEach(q => {
+        if (!friendPicks[q.id] || !my[q.id]) return;
+        both++;
+        const match = friendPicks[q.id] === my[q.id];
+        if (match) same++;
+        rows.push({
+          you: my[q.id] === 'a' ? q.a : q.b,
+          them: friendPicks[q.id] === 'a' ? q.a : q.b,
+          same: match
+        });
+      });
+      const pct = both ? Math.round(100 * same / both) : 0;
+      $('comparePct').textContent = pct + '%';
+      $('compareSub').textContent = `alike · ${same} of ${both} same answers`;
+      const list = $('compareList');
+      list.textContent = '';
+      rows.forEach(r => {
+        const row = document.createElement('div');
+        row.className = 'compare-row' + (r.same ? ' same' : '');
+        row.innerHTML = `<div class="you">${r.you}</div><div class="vs">${r.same ? '✓' : '≠'}</div><div class="them">${r.them}</div>`;
+        list.appendChild(row);
+      });
+      compareBox.hidden = false;
+    } else {
+      compareBox.hidden = true;
+    }
     let withCrowd = 0, counted = 0;
-    const rows = [];
     const list = $('sumList');
     list.textContent = '';
-
+    const rows = [];
     Q.forEach(q => {
       const pick = my[q.id];
       if (!pick) return;
@@ -693,30 +1031,26 @@ window.FIREBASE_CONFIG = {
       list.appendChild(row);
       rows.push({ text: pick === 'a' ? q.a : q.b, share: t.total > 1 ? Math.round(100 * t[pick] / t.total) : null });
     });
-
     if (counted) {
       $('sumScore').innerHTML = `${withCrowd}<small> / ${counted}</small>`;
       const r = withCrowd / counted;
       $('sumTitle').textContent = r >= .75 ? "You're like most people." : r >= .4 ? 'Part crowd, part unique.' : 'You are one of a kind.';
-      $('sumText').textContent = `Matched the majority on ${withCrowd} of ${counted} questions.`;
+      $('sumText').textContent = `Your answers matched the majority on ${withCrowd} of ${counted} questions.`;
     } else {
       $('sumScore').textContent = '';
-      $('sumTitle').textContent = gameMode === 'daily' ? 'Daily answered!' : "You're done.";
+      $('sumTitle').textContent = gameMode === 'daily' ? 'Daily complete!' : "You're done.";
       $('sumText').textContent = 'Thanks for playing.';
     }
-
-    const pt = currentPack === 'classic' ? computePersonality(my) : { name: 'Explorer', desc: 'You tried a new set of questions.', dims: [] };
+    const pt = currentPack === 'classic' ? computePersonality(my) : { name: 'Explorer', desc: 'You explored a new set of questions.', dims: [] };
     $('ptypeName').textContent = pt.name;
     $('ptypeDesc').textContent = pt.desc;
     const dimsEl = $('dims');
     dimsEl.textContent = '';
     pt.dims.forEach(d => {
       const wrap = document.createElement('div');
-      wrap.innerHTML = `<div class="dim-labels"><span>${d.left}</span><span>${d.right}</span></div>
-        <div class="dim-bar"><div class="dim-fill" style="width:${Math.max(8, Math.min(92, d.value))}%"></div></div>`;
+      wrap.innerHTML = `<div class="dim-labels"><span>${d.left}</span><span>${d.right}</span></div><div class="dim-bar"><div class="dim-fill" style="width:${Math.max(6, Math.min(94, d.value))}%"></div></div>`;
       dimsEl.appendChild(wrap);
     });
-
     const badges = computeBadges(withCrowd, counted);
     const bEl = $('badges');
     bEl.textContent = '';
@@ -726,82 +1060,61 @@ window.FIREBASE_CONFIG = {
       el.textContent = b.label;
       bEl.appendChild(el);
     });
-
-    if (friendPicks) {
-      let same = 0, both = 0;
-      Q.forEach(q => {
-        if (friendPicks[q.id] && my[q.id]) {
-          both++;
-          if (friendPicks[q.id] === my[q.id]) same++;
-        }
-      });
-      if (both) {
-        $('friendRes').hidden = false;
-        $('friendRes').innerHTML = `<strong>You and your friend are ${Math.round(100 * same / both)}% alike</strong>
-          <span>Same answer on ${same} of ${both} questions.</span>`;
-      }
-    } else $('friendRes').hidden = true;
-
     sum = { withCrowd, counted, title: $('sumTitle').textContent, rows, type: pt.name };
-    const code = Q.map(q => my[q.id] || '-').join('');
-    const challenge = SHARE_URL + '#with-' + code;
-    $('fbShare').href = 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(challenge);
-
+    $('fbShare').href = 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(challengeUrl());
     if (!confettiFired && typeof confetti === 'function') {
       confettiFired = true;
-      confetti({ particleCount: 100, spread: 70, origin: { y: 0.65 }, colors: ['#ff4f6d', '#1aa6b7', '#ffd34d'] });
+      confetti({ particleCount: 120, spread: 75, origin: { y: 0.6 }, colors: ['#ff4f6d', '#0db4c6', '#ffd34d', '#ffffff'] });
     }
     drawCard();
   }
-
   function caption() {
-    if (sum && sum.counted) return `I'm ${sum.type}. Matched most people on ${sum.withCrowd}/${sum.counted}. How alike are we? ${SHARE_URL}`;
-    return `I played Would You Rather Arena. Your turn: ${SHARE_URL}`;
+    const link = challengeUrl();
+    if (sum && sum.counted) return `I'm ${sum.type}. I matched most people on ${sum.withCrowd}/${sum.counted} questions. How alike are we?\n${link}`;
+    return `I just played Would You Rather Arena. Your turn — how alike are we?\n${link}`;
   }
-
   function drawCard() {
     if (!sum) return;
     const cv = $('card'), x = cv.getContext('2d'), S = 1080;
     x.fillStyle = '#ff4f6d'; x.fillRect(0, 0, S, S);
-    x.fillStyle = '#1aa6b7'; x.beginPath(); x.moveTo(S,0); x.lineTo(S,S); x.lineTo(0,S); x.closePath(); x.fill();
-    x.fillStyle = '#171826';
-    if (x.roundRect) { x.beginPath(); x.roundRect(60,60,S-120,S-120,48); x.fill(); }
-    else x.fillRect(60,60,S-120,S-120);
-    x.fillStyle = '#ff4f6d'; x.font = '800 42px Bricolage Grotesque, sans-serif';
-    x.fillText('WOULD YOU RATHER', 130, 180);
-    x.fillStyle = '#2cc4d6'; x.fillText('ARENA', 130 + x.measureText('WOULD YOU RATHER ').width, 180);
-    x.fillStyle = '#fff'; x.font = '800 56px Bricolage Grotesque, sans-serif';
-    x.fillText(sum.type || 'Player', 130, 320);
-    x.fillStyle = '#c9cbe0'; x.font = '500 28px DM Sans, sans-serif';
-    x.fillText(sum.title || '', 130, 380);
+    x.fillStyle = '#0db4c6'; x.beginPath(); x.moveTo(S,0); x.lineTo(S,S); x.lineTo(0,S); x.closePath(); x.fill();
+    x.fillStyle = '#12131c';
+    if (x.roundRect) { x.beginPath(); x.roundRect(56,56,S-112,S-112,44); x.fill(); }
+    else x.fillRect(56,56,S-112,S-112);
+    x.fillStyle = '#ff4f6d'; x.font = '800 40px Bricolage Grotesque, sans-serif';
+    x.fillText('WOULD YOU RATHER', 120, 170);
+    x.fillStyle = '#2dd4e0'; x.fillText('ARENA', 120 + x.measureText('WOULD YOU RATHER ').width, 170);
+    x.fillStyle = '#fff'; x.font = '800 54px Bricolage Grotesque, sans-serif';
+    x.fillText(sum.type || 'Player', 120, 300);
+    x.fillStyle = '#a0a3b8'; x.font = '500 26px DM Sans, sans-serif';
+    x.fillText(sum.title || '', 120, 360);
     if (sum.counted) {
-      x.fillStyle = '#fff'; x.font = '800 180px Bricolage Grotesque, sans-serif';
-      x.fillText(String(sum.withCrowd), 130, 600);
-      x.fillStyle = '#7f8199'; x.font = '800 80px Bricolage Grotesque, sans-serif';
-      x.fillText('/' + sum.counted, 130 + x.measureText(String(sum.withCrowd)).width + 20, 600);
+      x.fillStyle = '#fff'; x.font = '800 160px Bricolage Grotesque, sans-serif';
+      x.fillText(String(sum.withCrowd), 120, 560);
+      x.fillStyle = '#6b6e86'; x.font = '800 70px Bricolage Grotesque, sans-serif';
+      x.fillText('/' + sum.counted, 120 + x.measureText(String(sum.withCrowd)).width + 16, 560);
+      x.fillStyle = '#a0a3b8'; x.font = '500 24px DM Sans, sans-serif';
+      x.fillText('times matched the majority', 120, 610);
     }
-    x.fillStyle = '#ffd34d'; x.font = '800 36px Bricolage Grotesque, sans-serif';
-    x.fillText('How alike are we?', 130, 920);
+    x.fillStyle = '#ffd34d'; x.font = '800 34px Bricolage Grotesque, sans-serif';
+    x.fillText('How alike are we? Challenge me →', 120, 920);
   }
-
   function vote(side) {
     if (idx >= Q.length) return;
     const q = Q[idx];
     if (my[q.id] === side) return;
     my = { ...my, [q.id]: side };
     try { localStorage.setItem(LS_PICKS, JSON.stringify(my)); } catch {}
-    if (navigator.vibrate) navigator.vibrate(10);
+    if (navigator.vibrate) navigator.vibrate(8);
     const coin = $('orCoin');
     coin.classList.remove('spin'); void coin.offsetWidth; coin.classList.add('spin');
     renderGame();
     if (currentPack === 'classic') saveShared();
   }
-
   function go(d) {
     idx = Math.min(Q.length, Math.max(0, idx + d));
     renderGame();
   }
-
   let writing = false, pending = false;
   async function saveShared() {
     if (!statsRef || !canWrite || currentPack !== 'classic') return;
@@ -823,24 +1136,19 @@ window.FIREBASE_CONFIG = {
     writing = false;
     if (pending) { pending = false; saveShared(); }
   }
-
   function generateCode() {
     const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
     let c = '';
     for (let i = 0; i < 6; i++) c += chars[Math.floor(Math.random() * chars.length)];
     return c;
   }
-
   async function createRoom() {
-    if (!fs || !auth) return alert('Still connecting to Firebase…');
+    if (!fs || !auth) return alert('Still connecting…');
     try {
       const user = auth.currentUser || (await auth.signInAnonymously()).user;
       const code = generateCode();
       await fs.collection('rooms').doc(code).set({
-        host: user.uid,
-        createdAt: FV.serverTimestamp(),
-        status: 'lobby',
-        pack: 'classic',
+        host: user.uid, createdAt: FV.serverTimestamp(), status: 'lobby', pack: 'classic',
         players: { [user.uid]: { name: 'Host', joinedAt: Date.now() } }
       });
       roomId = code;
@@ -848,12 +1156,9 @@ window.FIREBASE_CONFIG = {
       $('roomCreate').hidden = true;
       $('roomActive').hidden = false;
       $('roomCodeDisplay').textContent = code;
-      $('roomNote').textContent = 'Share this code with friends. Start when ready.';
-    } catch (e) {
-      alert('Could not create room: ' + (e.message || e));
-    }
+      $('roomNote').textContent = 'Share the code. Start when everyone has joined.';
+    } catch (e) { alert('Could not create room'); }
   }
-
   async function joinRoom(code) {
     code = (code || '').trim().toUpperCase();
     if (!code || !fs) return;
@@ -868,48 +1173,42 @@ window.FIREBASE_CONFIG = {
       $('roomCreate').hidden = true;
       $('roomActive').hidden = false;
       $('roomCodeDisplay').textContent = code;
-    } catch (e) {
-      alert('Could not join: ' + (e.message || e));
-    }
+    } catch { alert('Could not join'); }
   }
-
   function listenRoom(code) {
     if (roomUnsub) roomUnsub();
     roomUnsub = fs.collection('rooms').doc(code).onSnapshot(snap => {
       if (!snap.exists) return;
-      roomData = snap.data();
+      const data = snap.data();
       const list = $('roomPlayers');
       list.textContent = '';
-      Object.entries(roomData.players || {}).forEach(([uid, p]) => {
+      Object.entries(data.players || {}).forEach(([uid, p]) => {
         const row = document.createElement('div');
         row.className = 'player-row';
-        row.innerHTML = `<span>${p.name || 'Player'}</span><span>${uid === roomData.host ? 'Host' : 'Joined'}</span>`;
+        row.innerHTML = `<span>${p.name || 'Player'}</span><span style="color:var(--muted)">${uid === data.host ? 'Host' : 'Joined'}</span>`;
         list.appendChild(row);
       });
-      if (roomData.status === 'playing') {
+      if (data.status === 'playing') {
         startPack('classic');
         gameMode = 'room';
       }
     });
   }
-
-  document.querySelectorAll('.mode-card').forEach(card => {
+  document.querySelectorAll('.mode').forEach(card => {
     card.onclick = () => {
       const m = card.dataset.mode;
       if (m === 'classic') startPack('classic');
       else if (m === 'categories') renderCatSelect();
       else if (m === 'room') { show('roomLobby'); $('roomCreate').hidden = false; $('roomActive').hidden = true; }
-      else if (m === 'challenge') {
-        alert('Answer the Classic quiz first, then use “Copy caption” or Facebook share to challenge friends.');
-        startPack('classic');
-      }
+      else if (m === 'challenge') show('challengeHow');
     };
   });
-
   $('playDaily').onclick = startDaily;
   $('backFromCat').onclick = renderHome;
   $('backFromRoom').onclick = () => { if (roomUnsub) roomUnsub(); roomId = null; renderHome(); };
+  $('backFromHow').onclick = renderHome;
   $('backFromGame').onclick = renderHome;
+  $('startChallengeBtn').onclick = () => startPack('classic');
   $('createRoomBtn').onclick = createRoom;
   $('joinRoomBtn').onclick = () => joinRoom($('joinCode').value);
   $('leaveRoomBtn').onclick = () => { if (roomUnsub) roomUnsub(); roomId = null; renderHome(); };
@@ -918,21 +1217,21 @@ window.FIREBASE_CONFIG = {
     await fs.collection('rooms').doc(roomId).update({ status: 'playing' });
   };
   $('copyRoomLink').onclick = () => {
-    const link = SHARE_URL + '?room=' + roomId;
-    navigator.clipboard.writeText(link).then(() => $('roomNote').textContent = 'Invite link copied!');
+    navigator.clipboard.writeText(SHARE_URL + '?room=' + roomId)
+      .then(() => $('roomNote').textContent = 'Invite link copied!');
   };
-
   $('optA').onclick = () => vote('a');
   $('optB').onclick = () => vote('b');
   $('prev').onclick = () => go(-1);
   $('next').onclick = () => go(1);
   $('review').onclick = () => { confettiFired = false; idx = 0; show('game'); renderGame(); };
   $('goHome').onclick = renderHome;
-  $('copyCaption').onclick = async () => {
+  $('copyChallenge').onclick = async () => {
+    const link = challengeUrl();
     try {
-      await navigator.clipboard.writeText(caption());
-      $('shareNote').textContent = 'Caption copied!';
-    } catch { $('shareNote').textContent = caption(); }
+      await navigator.clipboard.writeText(link);
+      $('shareNote').textContent = 'Challenge link copied! Send it to a friend.';
+    } catch { $('shareNote').textContent = link; }
   };
   $('saveCard').onclick = async () => {
     const blob = await new Promise(r => $('card').toBlob(r, 'image/png'));
@@ -946,34 +1245,23 @@ window.FIREBASE_CONFIG = {
     a.download = 'wyr-score.png';
     a.click();
   };
-
   document.addEventListener('keydown', e => {
     if (e.target.closest('input')) return;
     const k = e.key.toLowerCase();
     if (k === 'a') vote('a');
     else if (k === 'b') vote('b');
-    else if (k === 'arrowright' || k === 'enter') { if (idx < Q.length && my[Q[idx]?.id]) go(1); }
+    else if ((k === 'arrowright' || k === 'enter') && idx < Q.length && my[Q[idx]?.id]) go(1);
     else if (k === 'arrowleft') go(-1);
   });
-
   async function connect() {
     if (!window.FIREBASE_CONFIG) { mode = 'local'; return; }
     try {
-      await new Promise((res, rej) => {
-        const s = document.createElement('script');
-        s.src = 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js';
-        s.onload = res; s.onerror = rej; document.head.appendChild(s);
+      const load = src => new Promise((res, rej) => {
+        const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s);
       });
-      await new Promise((res, rej) => {
-        const s = document.createElement('script');
-        s.src = 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js';
-        s.onload = res; s.onerror = rej; document.head.appendChild(s);
-      });
-      await new Promise((res, rej) => {
-        const s = document.createElement('script');
-        s.src = 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js';
-        s.onload = res; s.onerror = rej; document.head.appendChild(s);
-      });
+      await load('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js');
+      await load('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js');
+      await load('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js');
       firebase.initializeApp(window.FIREBASE_CONFIG);
       FV = firebase.firestore.FieldValue;
       fs = firebase.firestore();
@@ -985,7 +1273,6 @@ window.FIREBASE_CONFIG = {
         $('dot').classList.add('live');
         $('statusText').textContent = `Live · ${shared.players || 0} players`;
       }, () => { mode = 'local'; $('statusText').textContent = 'Local only'; });
-
       const params = new URLSearchParams(location.search);
       if (params.get('room')) {
         show('roomLobby');
@@ -996,9 +1283,7 @@ window.FIREBASE_CONFIG = {
       $('statusText').textContent = 'Local only';
     }
   }
-
-  renderHome();
-  checkChallenge();
+  if (!checkChallenge()) renderHome();
   connect();
 })();
 </script>
