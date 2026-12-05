@@ -4,12 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Would You Rather Arena</title>
-<meta name="description" content="Which is more like you? Answer 12 quick questions about your nature and see if you match everyone else.">
+<meta name="description" content="Would You Rather Arena — categories, daily questions, private rooms, personality & streaks. Play alone or with friends.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Would You Rather Arena">
-<meta property="og:description" content="Which is more like you? Answer 12 quick questions about your nature and see if you match everyone else.">
+<meta property="og:description" content="Answer questions about your nature. Play daily, create private rooms, and see who thinks like you.">
 <meta property="og:image" content="https://arifurrahmanuap.github.io/would_you_rather_arena/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#171826">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Would%20You%20Rather%20Arena%22%2C%22short_name%22%3A%22WYR%20Arena%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%2311121b%22%2C%22theme_color%22%3A%22%23171826%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%20128%20128'%253E%253Crect%20width%3D'64'%20height%3D'128'%20fill%3D'%2523ff4f6d'%2F%253E%253Crect%20x%3D'64'%20width%3D'64'%20height%3D'128'%20fill%3D'%25231aa6b7'%2F%253E%253C%2Fsvg%253E%22%2C%22sizes%22%3A%22128x128%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%7D%5D%7D">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='16' height='32' fill='%23ff4f6d'/%3E%3Crect x='16' width='16' height='32' fill='%231aa6b7'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,21 +21,12 @@
 <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
 <style>
 :root {
-  --bg: #eef0f7;
-  --ink: #171826;
-  --muted: #5d6078;
-  --line: #d6d9e8;
-  --card: #ffffff;
-  --a: #ff4f6d;
-  --a-soft: #ffd6de;
-  --b: #1aa6b7;
-  --b-soft: #c8eef2;
-  --coin: #171826;
-  --coin-ink: #ffffff;
-  --display: "Bricolage Grotesque", "Space Grotesk", system-ui, sans-serif;
+  --bg: #eef0f7; --ink: #171826; --muted: #5d6078; --line: #d6d9e8; --card: #ffffff;
+  --a: #ff4f6d; --a-soft: #ffd6de; --b: #1aa6b7; --b-soft: #c8eef2;
+  --coin: #171826; --coin-ink: #ffffff; --success: #2fbf71;
+  --display: "Bricolage Grotesque", system-ui, sans-serif;
   --body: "DM Sans", system-ui, -apple-system, sans-serif;
   --mono: "DM Mono", ui-monospace, Menlo, monospace;
-  --success: #2fbf71;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -50,604 +45,136 @@
   --a: #ff4f6d; --a-soft: #ffd6de; --b: #1aa6b7; --b-soft: #c8eef2; --coin: #171826; --coin-ink: #ffffff;
   color-scheme: light;
 }
-
 * { box-sizing: border-box; }
 html, body { margin: 0; }
 [hidden] { display: none !important; }
-body {
-  background: var(--bg);
-  color: var(--ink);
-  font-family: var(--body);
-  font-size: 15px;
-  min-height: 100dvh;
-}
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; min-height: 100dvh; }
+.wrap { max-width: 980px; margin: 0 auto; padding: 20px 16px 48px; display: grid; gap: 18px; }
+header { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
+h1 { margin: 0; font-family: var(--display); font-weight: 800; font-size: clamp(24px, 5vw, 40px); letter-spacing: -.02em; line-height: 1; }
+h1 .a { color: var(--a); } h1 .b { color: var(--b); }
+.header-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.status { font-family: var(--mono); font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 7px; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+.dot.live { background: var(--success); box-shadow: 0 0 0 4px color-mix(in srgb, var(--success) 25%, transparent); }
+.icon-btn { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; display: grid; place-items: center; font-size: 16px; }
+.icon-btn:hover { border-color: var(--ink); }
 
-.wrap {
-  max-width: 980px;
-  margin: 0 auto;
-  padding-block: 24px 48px;
-  padding-left: max(16px, env(safe-area-inset-left, 0px));
-  padding-right: max(16px, env(safe-area-inset-right, 0px));
-  display: grid;
-  gap: 20px;
+.modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.mode-card {
+  background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 20px; cursor: pointer;
+  display: grid; gap: 8px; transition: transform .15s, border-color .15s;
 }
+.mode-card:hover { transform: translateY(-2px); border-color: var(--ink); }
+.mode-card h3 { margin: 0; font-family: var(--display); font-weight: 800; font-size: 18px; }
+.mode-card p { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.4; }
+.mode-card .tag { font-family: var(--mono); font-size: 11px; color: var(--b); }
 
-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 12px;
-  flex-wrap: wrap;
+.banner { background: var(--ink); color: var(--bg); border-radius: 14px; padding: 12px 16px; font-weight: 700; text-align: center; }
+.daily-banner {
+  background: linear-gradient(135deg, var(--a), var(--b)); color: #fff; border-radius: 18px; padding: 18px 20px;
+  display: grid; gap: 6px;
 }
-h1 {
-  margin: 0;
-  font-family: var(--display);
-  font-weight: 800;
-  font-size: clamp(26px, 5vw, 42px);
-  letter-spacing: -.02em;
-  line-height: 1;
-  text-wrap: balance;
-}
-h1 .a { color: var(--a); }
-h1 .b { color: var(--b); }
+.daily-banner strong { font-family: var(--display); font-size: 20px; }
+.streak { font-family: var(--mono); font-size: 13px; opacity: .9; }
 
-.header-right {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
+.cats { display: flex; flex-wrap: wrap; gap: 8px; }
+.cat {
+  border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 99px;
+  padding: 8px 14px; font: 500 13px var(--body); cursor: pointer;
 }
+.cat.active { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 
-.status {
-  font-family: var(--mono);
-  font-size: 12px;
-  color: var(--muted);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--muted);
-}
-.dot.live {
-  background: var(--success);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--success) 25%, transparent);
-}
-
-.theme-btn {
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  border: 1px solid var(--line);
-  background: var(--card);
-  color: var(--ink);
-  cursor: pointer;
-  display: grid;
-  place-items: center;
-  font-size: 16px;
-  transition: border-color .15s, transform .15s;
-}
-.theme-btn:hover { border-color: var(--ink); transform: scale(1.05); }
-.theme-btn:focus-visible { outline: 2px solid var(--a); outline-offset: 2px; }
-
-.progress {
-  display: flex;
-  gap: 4px;
-}
-.progress span {
-  flex: 1;
-  height: 6px;
-  border-radius: 3px;
-  background: var(--line);
-  transition: background .25s;
-}
+.progress { display: flex; gap: 4px; }
+.progress span { flex: 1; height: 6px; border-radius: 3px; background: var(--line); }
 .progress span.done-a { background: var(--a); }
 .progress span.done-b { background: var(--b); }
-.progress span.now {
-  outline: 2px solid var(--ink);
-  outline-offset: 1px;
-}
+.progress span.now { outline: 2px solid var(--ink); outline-offset: 1px; }
 
-.qhead {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-.qnum {
-  font-family: var(--mono);
-  font-size: 13px;
-  color: var(--muted);
-  letter-spacing: .06em;
-  text-transform: uppercase;
-}
-.prompt {
-  font-family: var(--display);
-  font-weight: 600;
-  font-size: clamp(20px, 3vw, 26px);
-  margin: 0;
-}
+.qhead { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.qnum { font-family: var(--mono); font-size: 13px; color: var(--muted); letter-spacing: .06em; text-transform: uppercase; }
+.prompt { font-family: var(--display); font-weight: 600; font-size: clamp(18px, 3vw, 24px); margin: 0; }
 
-.arena {
-  position: relative;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-}
+.arena { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .opt {
-  position: relative;
-  overflow: hidden;
-  min-height: clamp(200px, 34vw, 320px);
-  border: 0;
-  border-radius: 22px;
-  cursor: pointer;
-  text-align: left;
-  padding: 24px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 16px;
-  color: #fff;
-  font: inherit;
-  isolation: isolate;
-  min-width: 0;
-  transition: transform .15s ease, filter .2s, box-shadow .2s;
+  position: relative; overflow: hidden; min-height: clamp(180px, 32vw, 300px);
+  border: 0; border-radius: 22px; cursor: pointer; text-align: left; padding: 22px;
+  display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+  color: #fff; font: inherit; isolation: isolate; min-width: 0;
+  transition: transform .15s, filter .2s, box-shadow .2s;
 }
-.opt.a { background: var(--a); }
-.opt.b { background: var(--b); }
+.opt.a { background: var(--a); } .opt.b { background: var(--b); }
 .opt:hover { transform: translateY(-3px); box-shadow: 0 12px 28px rgba(0,0,0,.12); }
 .opt:active { transform: scale(.98); }
-.opt:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
-.opt .label {
-  font-family: var(--display);
-  font-weight: 800;
-  font-size: clamp(22px, 3.6vw, 36px);
-  line-height: 1.05;
-  letter-spacing: -.01em;
-  text-wrap: balance;
-}
-.opt .key {
-  font-family: var(--mono);
-  font-size: 12px;
-  opacity: .8;
-}
-.opt .fill {
-  position: absolute;
-  inset: auto 0 0 0;
-  height: 0;
-  background: rgba(0,0,0,.22);
-  z-index: -1;
-  transition: height .8s cubic-bezier(.2,.8,.2,1);
-}
-.opt .result {
-  display: none;
-  align-items: baseline;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-.opt .pct {
-  font-family: var(--display);
-  font-weight: 800;
-  font-size: clamp(44px, 8vw, 84px);
-  line-height: .9;
-  font-variant-numeric: tabular-nums;
-}
-.opt .count {
-  font-family: var(--mono);
-  font-size: 13px;
-  opacity: .9;
-}
-.opt .mine {
-  position: absolute;
-  top: 16px;
-  right: 16px;
-  background: #fff;
-  color: var(--ink);
-  font-family: var(--mono);
-  font-size: 11px;
-  padding: 5px 9px;
-  border-radius: 99px;
-  letter-spacing: .06em;
-  text-transform: uppercase;
-  display: none;
-}
+.opt .label { font-family: var(--display); font-weight: 800; font-size: clamp(20px, 3.4vw, 34px); line-height: 1.05; }
+.opt .key { font-family: var(--mono); font-size: 12px; opacity: .8; }
+.opt .fill { position: absolute; inset: auto 0 0 0; height: 0; background: rgba(0,0,0,.22); z-index: -1; transition: height .8s cubic-bezier(.2,.8,.2,1); }
+.opt .result { display: none; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.opt .pct { font-family: var(--display); font-weight: 800; font-size: clamp(40px, 7vw, 78px); line-height: .9; }
+.opt .count { font-family: var(--mono); font-size: 13px; opacity: .9; }
+.opt .mine { position: absolute; top: 14px; right: 14px; background: #fff; color: var(--ink); font-family: var(--mono); font-size: 11px; padding: 5px 9px; border-radius: 99px; display: none; }
 .voted .opt .result { display: flex; }
 .voted .opt .key { display: none; }
 .voted .opt:not(.picked) { filter: saturate(.55) brightness(.92); }
 .voted .opt.picked .mine { display: block; }
 
 .or {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  width: 58px;
-  height: 58px;
-  border-radius: 50%;
-  background: var(--coin);
-  color: var(--coin-ink);
-  display: grid;
-  place-items: center;
-  font-family: var(--display);
-  font-weight: 800;
-  font-size: 18px;
-  border: 5px solid var(--bg);
-  pointer-events: none;
-  z-index: 2;
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: 56px; height: 56px; border-radius: 50%; background: var(--coin); color: var(--coin-ink);
+  display: grid; place-items: center; font-family: var(--display); font-weight: 800; font-size: 17px;
+  border: 5px solid var(--bg); pointer-events: none; z-index: 2;
   transition: transform .35s cubic-bezier(.34,1.56,.64,1);
 }
 .or.spin { transform: translate(-50%, -50%) rotate(360deg); }
 
-.controls {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
+.controls { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
 .btn {
-  border: 1px solid var(--line);
-  background: var(--card);
-  color: var(--ink);
-  border-radius: 99px;
-  padding: 11px 18px;
-  font: 500 14px var(--body);
-  cursor: pointer;
-  transition: border-color .15s, background .15s, transform .12s;
+  border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 99px;
+  padding: 11px 18px; font: 500 14px var(--body); cursor: pointer;
 }
 .btn:hover { border-color: var(--ink); }
-.btn:active { transform: scale(.97); }
-.btn.primary {
-  background: var(--ink);
-  color: var(--bg);
-  border-color: var(--ink);
-  font-weight: 700;
-}
+.btn.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); font-weight: 700; }
 .btn:disabled { opacity: .4; cursor: default; }
-.btn:focus-visible { outline: 2px solid var(--a); outline-offset: 2px; }
-.reaction {
-  font-size: 14px;
-  color: var(--muted);
-  min-height: 1.4em;
-  flex: 1 1 200px;
-  text-align: center;
-}
+.btn.fb { background: #1877f2; color: #fff; border-color: #1877f2; font-weight: 700; text-decoration: none; display: inline-block; }
+.reaction { font-size: 14px; color: var(--muted); min-height: 1.4em; flex: 1 1 180px; text-align: center; }
 
-/* Summary */
-.summary {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 22px;
-  padding: 28px;
-  display: grid;
-  gap: 22px;
-}
-.summary h2 {
-  margin: 0;
-  font-family: var(--display);
-  font-weight: 800;
-  font-size: clamp(26px, 4vw, 38px);
-  letter-spacing: -.02em;
-  text-wrap: balance;
-}
-.summary p {
-  margin: 0;
-  color: var(--muted);
-  max-width: 60ch;
-  line-height: 1.5;
-}
-.score {
-  font-family: var(--display);
-  font-weight: 800;
-  font-size: clamp(56px, 10vw, 96px);
-  line-height: .9;
-  font-variant-numeric: tabular-nums;
-}
+.summary { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 24px; display: grid; gap: 20px; }
+.summary h2 { margin: 0; font-family: var(--display); font-weight: 800; font-size: clamp(24px, 4vw, 36px); }
+.score { font-family: var(--display); font-weight: 800; font-size: clamp(48px, 9vw, 88px); line-height: .9; }
 .score small { font-size: .35em; color: var(--muted); }
+.ptype { display: grid; gap: 6px; padding: 16px 18px; border-radius: 16px; background: var(--b-soft); }
+.ptype-label { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.ptype strong { font-family: var(--display); font-weight: 800; font-size: clamp(22px, 3.4vw, 28px); color: var(--b); }
+.dims { display: grid; gap: 10px; margin-top: 6px; }
+.dim-labels { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+.dim-bar { height: 9px; border-radius: 99px; background: var(--line); overflow: hidden; }
+.dim-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--a), var(--b)); transition: width .7s; }
+.badges { display: flex; flex-wrap: wrap; gap: 8px; }
+.badge { font-family: var(--mono); font-size: 11px; padding: 6px 11px; border-radius: 99px; background: var(--line); }
+.badge.earned { background: color-mix(in srgb, var(--b) 18%, var(--card)); color: var(--b); font-weight: 600; }
 
-.list { display: grid; gap: 8px; }
-.row {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 12px;
-  align-items: center;
-  padding: 10px 0;
-  border-top: 1px solid var(--line);
-  min-width: 0;
-}
-.row .what { min-width: 0; }
+.list { display: grid; gap: 6px; }
+.row { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; padding: 9px 0; border-top: 1px solid var(--line); }
 .row .what b { display: block; font-weight: 700; }
 .row .what span { font-size: 13px; color: var(--muted); }
-.tag {
-  font-family: var(--mono);
-  font-size: 11px;
-  padding: 4px 9px;
-  border-radius: 99px;
-  white-space: nowrap;
-}
-.tag.with { background: var(--b-soft); color: var(--ink); }
-.tag.against { background: var(--a-soft); color: var(--ink); }
-.tag.solo { background: var(--line); color: var(--ink); }
+.tag { font-family: var(--mono); font-size: 11px; padding: 4px 9px; border-radius: 99px; white-space: nowrap; }
+.tag.with { background: var(--b-soft); } .tag.against { background: var(--a-soft); } .tag.solo { background: var(--line); }
 
-/* Personality */
-.ptype {
-  display: grid;
-  gap: 6px;
-  padding: 18px 20px;
-  border-radius: 18px;
-  background: var(--b-soft);
-}
-.ptype-label {
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: .08em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-.ptype strong {
-  font-family: var(--display);
-  font-weight: 800;
-  font-size: clamp(24px, 3.6vw, 32px);
-  color: var(--b);
-}
-.ptype-desc { color: var(--muted); font-size: 14px; line-height: 1.45; }
+.sharebox { display: grid; grid-template-columns: minmax(0, 280px) 1fr; gap: 18px; align-items: center; }
+.sharebox canvas { width: 100%; aspect-ratio: 1; border-radius: 14px; box-shadow: 0 8px 24px rgba(0,0,0,.08); }
+.sharebox .acts { display: grid; gap: 9px; justify-items: start; }
+@media (max-width: 620px) { .sharebox { grid-template-columns: 1fr; } .arena { grid-template-columns: 1fr; } .opt { min-height: 140px; } }
 
-.dims {
-  display: grid;
-  gap: 12px;
-  margin-top: 6px;
-}
-.dim {
-  display: grid;
-  gap: 5px;
-}
-.dim-labels {
-  display: flex;
-  justify-content: space-between;
-  font-size: 12px;
-  color: var(--muted);
-  font-weight: 500;
-}
-.dim-bar {
-  height: 10px;
-  border-radius: 99px;
-  background: var(--line);
-  overflow: hidden;
-  position: relative;
-}
-.dim-fill {
-  height: 100%;
-  border-radius: 99px;
-  background: linear-gradient(90deg, var(--a), var(--b));
-  transition: width .7s cubic-bezier(.2,.8,.2,1);
-}
+.room-box { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 20px; display: grid; gap: 12px; }
+.room-code { font-family: var(--display); font-weight: 800; font-size: 32px; letter-spacing: .12em; }
+.players-list { display: grid; gap: 6px; }
+.player-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
 
-/* Badges */
-.badges {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.badge {
-  font-family: var(--mono);
-  font-size: 11px;
-  padding: 6px 11px;
-  border-radius: 99px;
-  background: var(--line);
-  color: var(--ink);
-  letter-spacing: .03em;
-}
-.badge.earned {
-  background: color-mix(in srgb, var(--b) 18%, var(--card));
-  color: var(--b);
-  font-weight: 600;
-}
-
-/* Share */
-.sharebox {
-  display: grid;
-  grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
-  gap: 22px;
-  align-items: center;
-}
-.sharebox canvas {
-  width: 100%;
-  height: auto;
-  aspect-ratio: 1;
-  border-radius: 16px;
-  display: block;
-  max-width: 100%;
-  box-shadow: 0 8px 24px rgba(0,0,0,.08);
-}
-.sharebox .acts {
-  display: grid;
-  gap: 10px;
-  justify-items: start;
-  min-width: 0;
-}
-.sharebox h3 {
-  margin: 0;
-  font-family: var(--display);
-  font-weight: 800;
-  font-size: 22px;
-}
-.btn.fb {
-  background: #1877f2;
-  color: #fff;
-  border-color: #1877f2;
-  font-weight: 700;
-  text-decoration: none;
-  display: inline-block;
-}
-.btn.fb:hover { filter: brightness(1.08); }
-
-@media (max-width: 620px) {
-  .sharebox { grid-template-columns: 1fr; }
-}
-
-/* Match */
-.matchbox {
-  display: grid;
-  gap: 14px;
-  padding: 20px;
-  border-radius: 18px;
-  background: var(--b-soft);
-}
-.matchbox h3 {
-  margin: 0;
-  font-family: var(--display);
-  font-weight: 800;
-  font-size: 22px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-.opt-tag {
-  font-family: var(--mono);
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: .06em;
-  text-transform: uppercase;
-  padding: 4px 9px;
-  border-radius: 99px;
-  background: var(--line);
-  color: var(--muted);
-}
-.mform {
-  display: grid;
-  gap: 8px;
-  max-width: 520px;
-}
-.mform label { font-size: 13px; font-weight: 700; }
-.mform input[type="text"] {
-  width: 100%;
-  padding: 12px 14px;
-  border-radius: 12px;
-  border: 1px solid var(--line);
-  background: var(--card);
-  color: var(--ink);
-  font: 400 15px var(--body);
-}
-.mform input[type="text"]:focus-visible {
-  outline: 2px solid var(--b);
-  outline-offset: 1px;
-}
-.mform .check {
-  display: flex;
-  gap: 10px;
-  align-items: flex-start;
-  font-weight: 400;
-  color: var(--muted);
-  line-height: 1.45;
-  margin-top: 4px;
-}
-.mform .check input { margin-top: 3px; accent-color: var(--a); }
-.mform .hint {
-  font-size: 12px;
-  color: var(--muted);
-  margin-top: -2px;
-}
-.mform .btn { justify-self: start; margin-top: 6px; }
-.matches {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 12px;
-}
-.mcard {
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  padding: 16px;
-  display: grid;
-  gap: 8px;
-  align-content: start;
-  min-width: 0;
-  background: var(--card);
-}
-.mcard .rank {
-  font-family: var(--mono);
-  font-size: 11px;
-  color: var(--muted);
-  letter-spacing: .06em;
-  text-transform: uppercase;
-}
-.mcard .mscore {
-  font-family: var(--display);
-  font-weight: 800;
-  font-size: 30px;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-  color: var(--b);
-}
-.mcard .mscore small {
-  font-size: 14px;
-  color: var(--muted);
-  font-weight: 600;
-}
-.mcard .mname {
-  font-weight: 700;
-  font-size: 16px;
-  overflow-wrap: anywhere;
-}
-.mcard .mcontact {
-  font-size: 14px;
-  overflow-wrap: anywhere;
-  user-select: all;
-}
-.mcard .mcontact a { color: var(--b); }
-.mcard .mboth {
-  font-size: 12px;
-  color: var(--muted);
-  line-height: 1.4;
-}
-
-.banner {
-  background: var(--ink);
-  color: var(--bg);
-  border-radius: 14px;
-  padding: 12px 16px;
-  font-weight: 700;
-  text-align: center;
-}
-.friendres {
-  background: var(--a);
-  color: #fff;
-  border-radius: 18px;
-  padding: 18px 20px;
-  display: grid;
-  gap: 4px;
-}
-.friendres strong {
-  font-family: var(--display);
-  font-weight: 800;
-  font-size: clamp(30px, 5vw, 44px);
-  line-height: 1;
-}
-
-.note {
-  font-size: 13px;
-  color: var(--muted);
-  text-align: center;
-}
-
-.actions-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 4px;
-}
-
-@media (max-width: 620px) {
-  .arena { grid-template-columns: 1fr; }
-  .opt { min-height: 150px; padding: 20px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .opt, .opt .fill, .or, .dim-fill { transition: none; }
-}
+.note { font-size: 13px; color: var(--muted); text-align: center; }
+.friendres { background: var(--a); color: #fff; border-radius: 16px; padding: 16px 18px; display: grid; gap: 4px; }
+.friendres strong { font-family: var(--display); font-weight: 800; font-size: clamp(26px, 5vw, 40px); }
+.back-link { font-size: 14px; color: var(--muted); cursor: pointer; background: none; border: 0; padding: 0; font-family: var(--body); }
+.back-link:hover { color: var(--ink); }
 </style>
 </head>
 <body>
@@ -655,110 +182,139 @@ h1 .b { color: var(--b); }
   <header>
     <h1>Would you <span class="a">rather</span> <span class="b">…</span></h1>
     <div class="header-right">
-      <div class="status" role="status">
-        <span class="dot" id="dot"></span>
-        <span id="statusText">Connecting to live results…</span>
-      </div>
-      <button class="theme-btn" id="themeBtn" type="button" title="Toggle theme" aria-label="Toggle theme">◐</button>
+      <div class="status" role="status"><span class="dot" id="dot"></span><span id="statusText">Connecting…</span></div>
+      <button class="icon-btn" id="themeBtn" type="button" title="Theme">◐</button>
     </div>
   </header>
 
-  <div class="progress" id="progress" aria-hidden="true"></div>
+  <section id="home">
+    <div class="daily-banner" id="dailyBanner">
+      <strong>Daily Would You Rather</strong>
+      <div id="dailyQuestionText">Loading today’s question…</div>
+      <div class="streak" id="streakText"></div>
+      <button class="btn primary" id="playDaily" style="margin-top:8px;justify-self:start">Answer today’s question</button>
+    </div>
 
-  <div class="banner" id="challenge" hidden>A friend challenged you. Answer all 12 to see how alike you are.</div>
+    <div class="modes">
+      <div class="mode-card" data-mode="classic">
+        <div class="tag">12 QUESTIONS</div>
+        <h3>Classic Arena</h3>
+        <p>The original nature quiz. See how you match the crowd and discover your type.</p>
+      </div>
+      <div class="mode-card" data-mode="categories">
+        <div class="tag">PACKS</div>
+        <h3>Categories</h3>
+        <p>Love, Friendship, Lifestyle, Funny, Deep questions and more.</p>
+      </div>
+      <div class="mode-card" data-mode="room">
+        <div class="tag">MULTIPLAYER</div>
+        <h3>Private Room</h3>
+        <p>Create a room, share the code, and play with friends in real time.</p>
+      </div>
+      <div class="mode-card" data-mode="challenge">
+        <div class="tag">SOCIAL</div>
+        <h3>Friend Challenge</h3>
+        <p>Send a link with your answers. Friends play and see how alike you are.</p>
+      </div>
+    </div>
+  </section>
 
-  <section id="game">
-    <div style="display:grid; gap:16px">
-      <div class="qhead">
-        <p class="prompt">Which is more like you?</p>
-        <span class="qnum" id="qnum">Question 1 of 12</span>
+  <section id="catSelect" hidden>
+    <button class="back-link" id="backFromCat">← Back</button>
+    <h2 style="font-family:var(--display);font-weight:800;margin:0">Choose a category</h2>
+    <div class="cats" id="catList"></div>
+  </section>
+
+  <section id="roomLobby" hidden>
+    <button class="back-link" id="backFromRoom">← Back</button>
+    <div class="room-box">
+      <h2 style="font-family:var(--display);font-weight:800;margin:0">Private Room</h2>
+      <div id="roomCreate">
+        <p style="color:var(--muted);margin:0 0 12px">Create a room and share the code with friends.</p>
+        <button class="btn primary" id="createRoomBtn">Create Room</button>
+        <div style="margin-top:16px">
+          <label style="font-size:13px;font-weight:700">Or join with code</label>
+          <div style="display:flex;gap:8px;margin-top:6px">
+            <input type="text" id="joinCode" maxlength="6" placeholder="ABC123" style="flex:1;padding:11px 13px;border-radius:11px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:500 16px var(--mono);text-transform:uppercase">
+            <button class="btn primary" id="joinRoomBtn">Join</button>
+          </div>
+        </div>
       </div>
-      <div class="arena" id="arena">
-        <button class="opt a" id="optA" type="button">
-          <span class="mine">Your pick</span>
-          <span class="label" id="labelA"></span>
-          <span class="key">Tap or press A</span>
-          <span class="result"><span class="pct" id="pctA">0%</span><span class="count" id="countA"></span></span>
-          <span class="fill" id="fillA"></span>
-        </button>
-        <button class="opt b" id="optB" type="button">
-          <span class="mine">Your pick</span>
-          <span class="label" id="labelB"></span>
-          <span class="key">Tap or press B</span>
-          <span class="result"><span class="pct" id="pctB">0%</span><span class="count" id="countB"></span></span>
-          <span class="fill" id="fillB"></span>
-        </button>
-        <div class="or" id="orCoin">OR</div>
+      <div id="roomActive" hidden>
+        <div>Room code</div>
+        <div class="room-code" id="roomCodeDisplay"></div>
+        <div class="players-list" id="roomPlayers"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+          <button class="btn primary" id="startRoomBtn">Start Game</button>
+          <button class="btn" id="copyRoomLink">Copy invite link</button>
+          <button class="btn" id="leaveRoomBtn">Leave</button>
+        </div>
+        <div class="note" id="roomNote"></div>
       </div>
-      <div class="controls">
-        <button class="btn" id="prev" type="button">← Back</button>
-        <span class="reaction" id="reaction">Pick one. No skipping the hard ones.</span>
-        <button class="btn primary" id="next" type="button">Next →</button>
-      </div>
+    </div>
+  </section>
+
+  <section id="game" hidden>
+    <button class="back-link" id="backFromGame">← Home</button>
+    <div class="progress" id="progress"></div>
+    <div class="banner" id="challengeBanner" hidden>A friend challenged you. Answer all questions to see how alike you are.</div>
+    <div class="qhead">
+      <p class="prompt" id="gamePrompt">Which is more like you?</p>
+      <span class="qnum" id="qnum">Question 1</span>
+    </div>
+    <div class="arena" id="arena">
+      <button class="opt a" id="optA" type="button">
+        <span class="mine">Your pick</span>
+        <span class="label" id="labelA"></span>
+        <span class="key">Tap or press A</span>
+        <span class="result"><span class="pct" id="pctA">0%</span><span class="count" id="countA"></span></span>
+        <span class="fill" id="fillA"></span>
+      </button>
+      <button class="opt b" id="optB" type="button">
+        <span class="mine">Your pick</span>
+        <span class="label" id="labelB"></span>
+        <span class="key">Tap or press B</span>
+        <span class="result"><span class="pct" id="pctB">0%</span><span class="count" id="countB"></span></span>
+        <span class="fill" id="fillB"></span>
+      </button>
+      <div class="or" id="orCoin">OR</div>
+    </div>
+    <div class="controls">
+      <button class="btn" id="prev">← Back</button>
+      <span class="reaction" id="reaction">Pick one</span>
+      <button class="btn primary" id="next">Next →</button>
     </div>
   </section>
 
   <section class="summary" id="summary" hidden>
     <div class="friendres" id="friendRes" hidden></div>
-
     <div class="ptype" id="ptype">
       <span class="ptype-label">Your type</span>
       <strong id="ptypeName"></strong>
-      <span class="ptype-desc" id="ptypeDesc"></span>
+      <span id="ptypeDesc" style="color:var(--muted);font-size:14px"></span>
       <div class="dims" id="dims"></div>
     </div>
-
     <div>
       <h2 id="sumTitle">You're done.</h2>
       <div class="score" id="sumScore"></div>
-      <p id="sumText"></p>
+      <p id="sumText" style="color:var(--muted);margin:0"></p>
     </div>
-
     <div>
       <div class="ptype-label" style="margin-bottom:8px">Achievements</div>
       <div class="badges" id="badges"></div>
     </div>
-
-    <div class="matchbox" id="matchbox" hidden>
-      <h3>Find your best match <span class="opt-tag">Optional</span></h3>
-      <p>Leave your name and a way to reach you, and see the players whose answers are most like yours. People who join can see your details too.</p>
-      <form class="mform" id="matchForm" autocomplete="off">
-        <label for="mName">Your name</label>
-        <input type="text" id="mName" maxlength="40" required placeholder="e.g. Arif">
-        <label for="mContact">How people can reach you</label>
-        <input type="text" id="mContact" maxlength="80" required placeholder="Facebook or Instagram link, or email">
-        <div class="hint">Tip: share a social profile link rather than your phone number.</div>
-        <label class="check">
-          <input type="checkbox" id="mAgree" required>
-          I'm 18 or older, and I agree that other players who join can see my name, contact and answers.
-        </label>
-        <button class="btn primary" type="submit" id="mSubmit">Find my best match</button>
-      </form>
-      <div id="matchResults" hidden>
-        <div class="matches" id="matchList"></div>
-        <div class="controls" style="margin-top:12px">
-          <button class="btn" type="button" id="mRefresh">Refresh matches</button>
-          <button class="btn" type="button" id="mRemove">Remove my details</button>
-        </div>
-      </div>
-      <div class="note" id="matchNote" role="status"></div>
-    </div>
-
     <div class="sharebox">
-      <canvas id="card" width="1080" height="1080" aria-label="Your score card"></canvas>
+      <canvas id="card" width="1080" height="1080"></canvas>
       <div class="acts">
-        <h3>Share your result</h3>
-        <p>Save your result card, copy the caption, then post both. Friends tap the link to play and compare.</p>
-        <button class="btn primary" id="saveCard" type="button">Save / share score image</button>
-        <button class="btn" id="copyCaption" type="button">Copy caption</button>
-        <a class="btn fb" id="fbShare" href="#" target="_blank" rel="noopener">Share link on Facebook</a>
-        <div class="actions-row">
-          <button class="btn" id="review" type="button">Change my answers</button>
-          <button class="btn" id="clearAll" type="button">Clear all & start over</button>
-        </div>
+        <h3 style="margin:0;font-family:var(--display);font-weight:800;font-size:20px">Share your result</h3>
+        <button class="btn primary" id="saveCard">Save / share image</button>
+        <button class="btn" id="copyCaption">Copy caption</button>
+        <a class="btn fb" id="fbShare" href="#" target="_blank" rel="noopener">Share on Facebook</a>
+        <button class="btn" id="review">Change answers</button>
+        <button class="btn" id="goHome">Back to home</button>
       </div>
     </div>
-    <div class="note" id="shareNote" role="status"></div>
+    <div class="note" id="shareNote"></div>
     <div class="list" id="sumList"></div>
   </section>
 
@@ -766,84 +322,192 @@ h1 .b { color: var(--b); }
 </main>
 
 <script>
-  // Firebase config (keep your real values)
-  window.FIREBASE_CONFIG = {
-    apiKey: "AIzaSyAw6llAzdsBe17mXFirGCBScUV5QtbqsEs",
-    authDomain: "would-you-rather-28bf6.firebaseapp.com",
-    projectId: "would-you-rather-28bf6",
-    appId: "1:150030066246:web:6470686e3eb5a9e559a047"
-  };
+window.FIREBASE_CONFIG = {
+  apiKey: "AIzaSyAw6llAzdsBe17mXFirGCBScUV5QtbqsEs",
+  authDomain: "would-you-rather-28bf6.firebaseapp.com",
+  projectId: "would-you-rather-28bf6",
+  appId: "1:150030066246:web:6470686e3eb5a9e559a047"
+};
 </script>
 <script>
 (() => {
-  const Q = [
-    { id: 'q01', a: 'Night owl', b: 'Early bird' },
-    { id: 'q02', a: 'Plan every detail', b: 'Go with the flow' },
-    { id: 'q03', a: 'Reply to messages right away', b: 'Reply when I feel like it' },
-    { id: 'q04', a: 'Big party with friends', b: 'Quiet night at home' },
-    { id: 'q05', a: 'Say exactly what I think', b: 'Keep the peace' },
-    { id: 'q06', a: 'Save money for later', b: 'Spend it on experiences' },
-    { id: 'q07', a: 'Lead the group', b: 'Support from behind' },
-    { id: 'q08', a: 'Decide with my head', b: 'Decide with my heart' },
-    { id: 'q09', a: 'Forgive and forget quickly', b: 'Forgive but never forget' },
-    { id: 'q10', a: 'Lots of friends', b: 'A few close friends' },
-    { id: 'q11', a: 'Try something new on the menu', b: 'Order my favourite again' },
-    { id: 'q12', a: 'Talk it out right away', b: 'Need time alone first' }
+  const PACKS = {
+    classic: {
+      name: 'Classic',
+      qs: [
+        { id: 'q01', a: 'Night owl', b: 'Early bird' },
+        { id: 'q02', a: 'Plan every detail', b: 'Go with the flow' },
+        { id: 'q03', a: 'Reply to messages right away', b: 'Reply when I feel like it' },
+        { id: 'q04', a: 'Big party with friends', b: 'Quiet night at home' },
+        { id: 'q05', a: 'Say exactly what I think', b: 'Keep the peace' },
+        { id: 'q06', a: 'Save money for later', b: 'Spend it on experiences' },
+        { id: 'q07', a: 'Lead the group', b: 'Support from behind' },
+        { id: 'q08', a: 'Decide with my head', b: 'Decide with my heart' },
+        { id: 'q09', a: 'Forgive and forget quickly', b: 'Forgive but never forget' },
+        { id: 'q10', a: 'Lots of friends', b: 'A few close friends' },
+        { id: 'q11', a: 'Try something new on the menu', b: 'Order my favourite again' },
+        { id: 'q12', a: 'Talk it out right away', b: 'Need time alone first' }
+      ]
+    },
+    love: {
+      name: 'Love & Relationships',
+      qs: [
+        { id: 'l01', a: 'Love at first sight', b: 'Love that grows slowly' },
+        { id: 'l02', a: 'Grand romantic gestures', b: 'Small everyday kindness' },
+        { id: 'l03', a: 'Text all day', b: 'Prefer talking in person' },
+        { id: 'l04', a: 'Share everything with partner', b: 'Keep some things private' },
+        { id: 'l05', a: 'Argue to resolve', b: 'Need space then talk' },
+        { id: 'l06', a: 'Public affection', b: 'Private affection only' },
+        { id: 'l07', a: 'Partner who challenges me', b: 'Partner who supports me quietly' },
+        { id: 'l08', a: 'Plan dates carefully', b: 'Spontaneous dates' }
+      ]
+    },
+    friendship: {
+      name: 'Friendship',
+      qs: [
+        { id: 'f01', a: 'Large friend group', b: 'Two or three close friends' },
+        { id: 'f02', a: 'Make plans weeks ahead', b: 'Last-minute hangouts' },
+        { id: 'f03', a: 'Deep conversations', b: 'Fun and light talks' },
+        { id: 'f04', a: 'Help friends even when tired', b: 'Protect my own energy first' },
+        { id: 'f05', a: 'Remember every birthday', b: 'Remember the important ones' },
+        { id: 'f06', a: 'Group chats all day', b: 'One-to-one messages' }
+      ]
+    },
+    lifestyle: {
+      name: 'Lifestyle',
+      qs: [
+        { id: 'y01', a: 'City life', b: 'Quiet countryside' },
+        { id: 'y02', a: 'Work hard now, relax later', b: 'Balance every day' },
+        { id: 'y03', a: 'Minimalist home', b: 'Cozy and full of things' },
+        { id: 'y04', a: 'Cook at home', b: 'Order or eat out' },
+        { id: 'y05', a: 'Gym or structured exercise', b: 'Walks and natural movement' },
+        { id: 'y06', a: 'Early nights', b: 'Late nights' }
+      ]
+    },
+    funny: {
+      name: 'Funny & Weird',
+      qs: [
+        { id: 'w01', a: 'Always be 10 minutes early', b: 'Always be fashionably late' },
+        { id: 'w02', a: 'Have a pause button for life', b: 'Have a rewind button' },
+        { id: 'w03', a: 'Speak every language', b: 'Play every instrument' },
+        { id: 'w04', a: 'Be able to fly', b: 'Be able to become invisible' },
+        { id: 'w05', a: 'Live without music', b: 'Live without movies/series' },
+        { id: 'w06', a: 'Always say what you think', b: 'Never be able to lie' }
+      ]
+    },
+    deep: {
+      name: 'Deep Questions',
+      qs: [
+        { id: 'd01', a: 'Change the past', b: 'Know the future' },
+        { id: 'd02', a: 'Be remembered for kindness', b: 'Be remembered for achievements' },
+        { id: 'd03', a: 'Comfortable life with few risks', b: 'Exciting life with many risks' },
+        { id: 'd04', a: 'Truth that hurts', b: 'Kind lie that protects' },
+        { id: 'd05', a: 'Live forever', b: 'Live a normal lifespan fully' },
+        { id: 'd06', a: 'Be the smartest in the room', b: 'Be the most liked in the room' }
+      ]
+    }
+  };
+
+  const DAILY_POOL = [
+    { id: 'day01', a: 'Know how I die', b: 'Know when I die' },
+    { id: 'day02', a: 'Always be slightly too hot', b: 'Always be slightly too cold' },
+    { id: 'day03', a: 'Have more time', b: 'Have more money' },
+    { id: 'day04', a: 'Be famous for something good', b: 'Be unknown but very wealthy' },
+    { id: 'day05', a: 'Never use social media again', b: 'Never watch another movie/series' },
+    { id: 'day06', a: 'Teleport anywhere', b: 'Read minds' },
+    { id: 'day07', a: 'Perfect memory', b: 'Ability to forget anything at will' },
+    { id: 'day08', a: 'Live in the mountains', b: 'Live by the ocean' },
+    { id: 'day09', a: 'Always tell the truth', b: 'Always be lucky' },
+    { id: 'day10', a: 'Be a morning person forever', b: 'Be a night owl forever' },
+    ...PACKS.classic.qs, ...PACKS.funny.qs, ...PACKS.deep.qs
   ];
 
   const $ = id => document.getElementById(id);
-  const LS = 'wyr-nature-picks-v1';
-  const LS_SYNC = 'wyr-nature-synced-v1';
-  const LS_THEME = 'wyr-theme-pref';
-  const LS_JOINED = 'wyr-nature-joined-v1';
+  const LS_PICKS = 'wyr-picks-v2';
+  const LS_SYNC = 'wyr-sync-v2';
+  const LS_THEME = 'wyr-theme';
+  const LS_STREAK = 'wyr-streak-v1';
   const SHARE_URL = location.origin + location.pathname.replace(/index\.html$/, '');
 
-  let sum = null;
+  let currentPack = 'classic';
+  let Q = PACKS.classic.qs;
+  let my = {};
+  let synced = {};
+  let shared = null;
+  let mode = 'connecting';
+  let canWrite = true;
+  let statsRef = null, FV = null, fs = null, auth = null;
+  let idx = 0;
+  let gameMode = 'classic';
+  let friendPicks = null;
+  let roomId = null;
+  let roomData = null;
+  let roomUnsub = null;
   let confettiFired = false;
+  let sum = null;
 
-  // Challenge link
-  const friend = (() => {
-    const m = /^#with-([ab-]{12})$/.exec(location.hash || '');
-    if (!m) return null;
-    const picks = {};
-    Q.forEach((q, i) => {
-      const c = m[1][i];
-      if (c === 'a' || c === 'b') picks[q.id] = c;
-    });
-    return Object.keys(picks).length ? picks : null;
-  })();
+  try { my = JSON.parse(localStorage.getItem(LS_PICKS) || '{}') || {}; } catch {}
+  try { synced = JSON.parse(localStorage.getItem(LS_SYNC) || '{}') || {}; } catch {}
 
-  function challengeUrl() {
-    const code = Q.map(q => my[q.id] || '-').join('');
-    return SHARE_URL + '#with-' + code;
+  function applyTheme(pref) {
+    const root = document.documentElement;
+    if (pref === 'light' || pref === 'dark') root.setAttribute('data-theme', pref);
+    else root.removeAttribute('data-theme');
+    try { localStorage.setItem(LS_THEME, pref); } catch {}
+    $('themeBtn').textContent = pref === 'dark' ? '☀' : pref === 'light' ? '☾' : '◐';
+  }
+  let themePref = localStorage.getItem(LS_THEME) || 'system';
+  applyTheme(themePref);
+  $('themeBtn').onclick = () => {
+    const order = ['system', 'light', 'dark'];
+    themePref = order[(order.indexOf(themePref) + 1) % 3];
+    applyTheme(themePref);
+  };
+
+  function todayKey() {
+    const d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+  }
+  function dailyQuestion() {
+    const key = todayKey();
+    let hash = 0;
+    for (let i = 0; i < key.length; i++) hash = (hash * 31 + key.charCodeAt(i)) >>> 0;
+    return DAILY_POOL[hash % DAILY_POOL.length];
+  }
+  function getStreak() {
+    try { return JSON.parse(localStorage.getItem(LS_STREAK) || '{}') || { count: 0, last: null }; }
+    catch { return { count: 0, last: null }; }
+  }
+  function updateStreak() {
+    const today = todayKey();
+    const s = getStreak();
+    if (s.last === today) return s;
+    const yesterday = new Date();
+    yesterday.setDate(yesterday.getDate() - 1);
+    const yKey = yesterday.getFullYear() + '-' + String(yesterday.getMonth()+1).padStart(2,'0') + '-' + String(yesterday.getDate()).padStart(2,'0');
+    const next = { count: s.last === yKey ? s.count + 1 : 1, last: today };
+    try { localStorage.setItem(LS_STREAK, JSON.stringify(next)); } catch {}
+    return next;
   }
 
-  // Personality system (multi-axis)
-  function computePersonality() {
-    const score = (ids, side) => ids.filter(id => my[id] === side).length;
-
-    // Axes (0–100, higher = first label)
+  function computePersonality(picks) {
+    const score = (ids, side) => ids.filter(id => picks[id] === side).length;
     const social = (score(['q04','q07','q10'], 'a') / 3) * 100;
     const planner = ((score(['q02','q06'], 'a') + score(['q11'], 'b')) / 3) * 100;
-    const head = (score(['q08'], 'a') / 1) * 100;
+    const head = score(['q08'], 'a') * 100;
     const direct = ((score(['q05'], 'a') + score(['q12'], 'a')) / 2) * 100;
-    const forgiving = (score(['q09'], 'a') / 1) * 100;
-
-    // Classic 4-type
+    const forgiving = score(['q09'], 'a') * 100;
     const socialLabel = social >= 50 ? 'Social' : 'Quiet';
     const planLabel = planner >= 50 ? 'Planner' : 'Free Spirit';
     const name = `The ${socialLabel} ${planLabel}`;
-
     const TYPES = {
-      'The Social Planner': 'Outgoing and organised. You bring people together and make sure it actually happens.',
-      'The Social Free Spirit': 'Spontaneous and fun. You turn an ordinary day into a story.',
+      'The Social Planner': 'Outgoing and organised. You bring people together and make sure it happens.',
+      'The Social Free Spirit': 'Spontaneous and fun. You turn ordinary days into stories.',
       'The Quiet Planner': 'Calm and reliable. You think ahead so others don’t have to.',
       'The Quiet Free Spirit': 'Easygoing and independent. You follow your own rhythm.'
     };
-
     return {
-      name,
-      desc: TYPES[name] || '',
+      name, desc: TYPES[name] || 'A unique mix of traits.',
       dims: [
         { left: 'Quiet', right: 'Social', value: social },
         { left: 'Free Spirit', right: 'Planner', value: planner },
@@ -854,70 +518,90 @@ h1 .b { color: var(--b); }
     };
   }
 
-  // Achievements
   function computeBadges(withCrowd, counted) {
     const badges = [];
     const ratio = counted ? withCrowd / counted : 0;
-    const pt = computePersonality();
-
-    badges.push({ id: 'finished', label: '✓ Finished the arena', earned: true });
-    if (counted === 0) badges.push({ id: 'first', label: 'First player', earned: true });
-    if (ratio >= 0.75) badges.push({ id: 'crowd', label: 'Crowd Favourite', earned: true });
-    if (ratio > 0 && ratio < 0.35) badges.push({ id: 'rare', label: 'Rare Thinker', earned: true });
-    if (pt.dims[0].value >= 70) badges.push({ id: 'social', label: 'Social Butterfly', earned: true });
-    if (pt.dims[0].value <= 30) badges.push({ id: 'quiet', label: 'Quiet Force', earned: true });
-    if (pt.dims[1].value >= 70) badges.push({ id: 'planner', label: 'Master Planner', earned: true });
-    if (pt.dims[1].value <= 30) badges.push({ id: 'free', label: 'Free Spirit', earned: true });
-    if (friend) badges.push({ id: 'challenge', label: 'Accepted a challenge', earned: true });
-
+    const streak = getStreak();
+    badges.push({ label: '✓ Finished', earned: true });
+    if (streak.count >= 3) badges.push({ label: `${streak.count}-day streak`, earned: true });
+    if (ratio >= 0.75) badges.push({ label: 'Crowd Favourite', earned: true });
+    if (ratio > 0 && ratio < 0.35) badges.push({ label: 'Rare Thinker', earned: true });
+    if (gameMode === 'daily') badges.push({ label: 'Daily Player', earned: true });
+    if (friendPicks) badges.push({ label: 'Accepted Challenge', earned: true });
+    if (roomId) badges.push({ label: 'Room Player', earned: true });
     return badges;
   }
 
-  // State
-  let my = {};
-  try { my = JSON.parse(localStorage.getItem(LS) || '{}') || {}; } catch (_) {}
-  let synced = {};
-  try { synced = JSON.parse(localStorage.getItem(LS_SYNC) || '{}') || {}; } catch (_) {}
-  let shared = null;
-  let mode = window.FIREBASE_CONFIG ? 'connecting' : 'local';
-  let canWrite = true;
-  let statsRef = null, FV = null, fs = null;
-  let joined = false;
-  try { joined = localStorage.getItem(LS_JOINED) === '1'; } catch (_) {}
-  let matchesLoaded = false, profileTimer = null;
-  let idx = Math.max(0, Q.findIndex(q => !my[q.id]));
-  if (Q.every(q => my[q.id])) idx = Q.length;
+  function show(id) {
+    ['home','catSelect','roomLobby','game','summary'].forEach(s => $(s).hidden = s !== id);
+  }
 
-  // Theme
-  function applyTheme(pref) {
-    const root = document.documentElement;
-    if (pref === 'light' || pref === 'dark') {
-      root.setAttribute('data-theme', pref);
-    } else {
-      root.removeAttribute('data-theme');
-    }
-    try { localStorage.setItem(LS_THEME, pref); } catch (_) {}
-    const btn = $('themeBtn');
-    if (btn) {
-      btn.textContent = pref === 'dark' ? '☀' : pref === 'light' ? '☾' : '◐';
-      btn.title = `Theme: ${pref}`;
+  function renderHome() {
+    show('home');
+    const dq = dailyQuestion();
+    $('dailyQuestionText').textContent = `${dq.a}  OR  ${dq.b}`;
+    const s = getStreak();
+    $('streakText').textContent = s.count > 0 ? `Current streak: ${s.count} day${s.count > 1 ? 's' : ''}` : 'Start your streak today';
+  }
+
+  function renderCatSelect() {
+    show('catSelect');
+    const list = $('catList');
+    list.textContent = '';
+    Object.entries(PACKS).forEach(([key, pack]) => {
+      if (key === 'classic') return;
+      const btn = document.createElement('button');
+      btn.className = 'cat';
+      btn.textContent = pack.name;
+      btn.onclick = () => startPack(key);
+      list.appendChild(btn);
+    });
+  }
+
+  function startPack(key) {
+    currentPack = key;
+    Q = PACKS[key].qs;
+    my = {};
+    idx = 0;
+    gameMode = key === 'classic' ? 'classic' : 'category';
+    confettiFired = false;
+    friendPicks = null;
+    $('challengeBanner').hidden = true;
+    show('game');
+    renderGame();
+  }
+
+  function startDaily() {
+    const dq = dailyQuestion();
+    Q = [dq];
+    my = {};
+    idx = 0;
+    gameMode = 'daily';
+    confettiFired = false;
+    updateStreak();
+    show('game');
+    renderGame();
+  }
+
+  function checkChallenge() {
+    const m = /^#with-([a-z0-9-]+)$/i.exec(location.hash || '');
+    if (!m) return;
+    const code = m[1];
+    if (code.length === 12 && /^[ab-]+$/.test(code)) {
+      friendPicks = {};
+      PACKS.classic.qs.forEach((q, i) => {
+        const c = code[i];
+        if (c === 'a' || c === 'b') friendPicks[q.id] = c;
+      });
+      startPack('classic');
+      gameMode = 'challenge';
+      $('challengeBanner').hidden = false;
     }
   }
-  let themePref = 'system';
-  try { themePref = localStorage.getItem(LS_THEME) || 'system'; } catch (_) {}
-  applyTheme(themePref);
 
-  $('themeBtn').addEventListener('click', () => {
-    const order = ['system', 'light', 'dark'];
-    const next = order[(order.indexOf(themePref) + 1) % order.length];
-    themePref = next;
-    applyTheme(next);
-  });
-
-  // Tallies
   function tally(qid) {
     let a = 0, b = 0;
-    if (shared) {
+    if (shared && currentPack === 'classic') {
       a = Math.max(0, shared[qid + '_a'] || 0);
       b = Math.max(0, shared[qid + '_b'] || 0);
       if (my[qid] !== synced[qid]) {
@@ -933,30 +617,6 @@ h1 .b { color: var(--b); }
     return { a, b, total: a + b };
   }
 
-  function players() {
-    const mine = Object.keys(my).length && !Object.keys(synced).length ? 1 : 0;
-    return shared ? Math.max(0, shared.players || 0) + mine : (Object.keys(my).length ? 1 : 0);
-  }
-
-  // Sound (soft click)
-  let audioCtx = null;
-  function playClick() {
-    try {
-      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      const o = audioCtx.createOscillator();
-      const g = audioCtx.createGain();
-      o.connect(g);
-      g.connect(audioCtx.destination);
-      o.frequency.value = 620;
-      o.type = 'sine';
-      g.gain.setValueAtTime(0.04, audioCtx.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.08);
-      o.start();
-      o.stop(audioCtx.currentTime + 0.08);
-    } catch (_) {}
-  }
-
-  // Render
   function renderProgress() {
     const p = $('progress');
     p.textContent = '';
@@ -968,47 +628,19 @@ h1 .b { color: var(--b); }
     });
   }
 
-  function reactionFor(q, t, pick) {
-    if (t.total <= 1) return 'You are the first to answer this one.';
-    const share = Math.round(100 * t[pick] / t.total);
-    if (share >= 80) return `Almost everyone is like you here · ${share}%`;
-    if (share >= 60) return `You match most people · ${share}%`;
-    if (share >= 45) return `Pretty evenly split · ${share}% with you`;
-    if (share >= 25) return `You're on the rarer side · ${share}%`;
-    return `Rare pick · only ${share}% chose like you`;
-  }
-
-  function render() {
+  function renderGame() {
     renderProgress();
     const done = idx >= Q.length;
-    $('game').hidden = done;
-    $('summary').hidden = !done;
-    $('challenge').hidden = !(friend && !done);
-
-    if (done) {
-      renderSummary();
-      if (!confettiFired && typeof confetti === 'function') {
-        confettiFired = true;
-        confetti({
-          particleCount: 110,
-          spread: 70,
-          origin: { y: 0.65 },
-          colors: ['#ff4f6d', '#1aa6b7', '#ffd34d', '#ffffff']
-        });
-      }
-      return;
-    }
+    if (done) return renderSummary();
 
     const q = Q[idx];
     const pick = my[q.id];
-    $('qnum').textContent = `Question ${idx + 1} of ${Q.length}`;
+    $('qnum').textContent = Q.length === 1 ? 'Daily Question' : `Question ${idx + 1} of ${Q.length}`;
     $('labelA').textContent = q.a;
     $('labelB').textContent = q.b;
     $('arena').classList.toggle('voted', !!pick);
     $('optA').classList.toggle('picked', pick === 'a');
     $('optB').classList.toggle('picked', pick === 'b');
-    $('optA').setAttribute('aria-pressed', pick === 'a');
-    $('optB').setAttribute('aria-pressed', pick === 'b');
 
     if (pick) {
       const t = tally(q.id);
@@ -1020,395 +652,165 @@ h1 .b { color: var(--b); }
       $('countB').textContent = t.b + (t.b === 1 ? ' vote' : ' votes');
       $('fillA').style.height = pa + '%';
       $('fillB').style.height = pb + '%';
-      $('reaction').textContent = reactionFor(q, t, pick) + ' · Tap the other side to switch';
+      $('reaction').textContent = t.total <= 1 ? 'You are the first!' : `${Math.round(100 * t[pick] / t.total)}% chose like you · Tap other side to switch`;
     } else {
       $('fillA').style.height = '0';
       $('fillB').style.height = '0';
-      $('reaction').textContent = 'Pick one. No skipping the hard ones.';
+      $('reaction').textContent = 'Pick one';
     }
-
     $('prev').disabled = idx === 0;
     $('next').disabled = !pick;
-    $('next').textContent = idx === Q.length - 1 ? 'See my results →' : 'Next →';
+    $('next').textContent = idx === Q.length - 1 ? 'See results →' : 'Next →';
   }
 
   function renderSummary() {
+    show('summary');
     let withCrowd = 0, counted = 0;
     const rows = [];
     const list = $('sumList');
     list.textContent = '';
 
-    for (const q of Q) {
+    Q.forEach(q => {
       const pick = my[q.id];
-      if (!pick) continue;
+      if (!pick) return;
       const t = tally(q.id);
       const row = document.createElement('div');
       row.className = 'row';
       const what = document.createElement('div');
       what.className = 'what';
-      const b = document.createElement('b');
-      b.textContent = pick === 'a' ? q.a : q.b;
-      const s = document.createElement('span');
-      s.textContent = 'rather than ' + (pick === 'a' ? q.b : q.a).toLowerCase();
-      what.append(b, s);
-
+      what.innerHTML = `<b>${pick === 'a' ? q.a : q.b}</b><span>rather than ${(pick === 'a' ? q.b : q.a).toLowerCase()}</span>`;
       const tag = document.createElement('span');
       tag.className = 'tag';
-      if (t.total <= 1) {
-        tag.classList.add('solo');
-        tag.textContent = 'first vote';
-      } else {
+      if (t.total <= 1) { tag.classList.add('solo'); tag.textContent = 'first'; }
+      else {
         counted++;
         const share = Math.round(100 * t[pick] / t.total);
-        if (share >= 50) {
-          withCrowd++;
-          tag.classList.add('with');
-        } else {
-          tag.classList.add('against');
-        }
-        tag.textContent = share + '% match';
+        if (share >= 50) { withCrowd++; tag.classList.add('with'); }
+        else tag.classList.add('against');
+        tag.textContent = share + '%';
       }
       row.append(what, tag);
       list.appendChild(row);
-      rows.push({
-        text: pick === 'a' ? q.a : q.b,
-        share: t.total > 1 ? Math.round(100 * t[pick] / t.total) : null
-      });
-    }
+      rows.push({ text: pick === 'a' ? q.a : q.b, share: t.total > 1 ? Math.round(100 * t[pick] / t.total) : null });
+    });
 
     if (counted) {
-      $('sumScore').innerHTML = '';
-      $('sumScore').append(
-        String(withCrowd),
-        Object.assign(document.createElement('small'), { textContent: ' / ' + counted })
-      );
+      $('sumScore').innerHTML = `${withCrowd}<small> / ${counted}</small>`;
       const r = withCrowd / counted;
-      $('sumTitle').textContent =
-        r >= .75 ? "You're like most people." :
-        r >= .4 ? 'Part crowd, part one of a kind.' :
-        'You are one of a kind.';
-      $('sumText').textContent =
-        `Your nature matched most people on ${withCrowd} of ${counted} questions that others have answered. ${players()} people have played so far.`;
+      $('sumTitle').textContent = r >= .75 ? "You're like most people." : r >= .4 ? 'Part crowd, part unique.' : 'You are one of a kind.';
+      $('sumText').textContent = `Matched the majority on ${withCrowd} of ${counted} questions.`;
     } else {
       $('sumScore').textContent = '';
-      $('sumTitle').textContent = "You're the first player here.";
-      $('sumText').textContent = 'Nobody else has answered yet. Send the link to a friend and come back to see how you compare.';
+      $('sumTitle').textContent = gameMode === 'daily' ? 'Daily answered!' : "You're done.";
+      $('sumText').textContent = 'Thanks for playing.';
     }
 
-    // Personality
-    const pt = computePersonality();
+    const pt = currentPack === 'classic' ? computePersonality(my) : { name: 'Explorer', desc: 'You tried a new set of questions.', dims: [] };
     $('ptypeName').textContent = pt.name;
     $('ptypeDesc').textContent = pt.desc;
-
     const dimsEl = $('dims');
     dimsEl.textContent = '';
     pt.dims.forEach(d => {
       const wrap = document.createElement('div');
-      wrap.className = 'dim';
-      const labels = document.createElement('div');
-      labels.className = 'dim-labels';
-      labels.innerHTML = `<span>${d.left}</span><span>${d.right}</span>`;
-      const bar = document.createElement('div');
-      bar.className = 'dim-bar';
-      const fill = document.createElement('div');
-      fill.className = 'dim-fill';
-      fill.style.width = Math.max(8, Math.min(92, d.value)) + '%';
-      bar.appendChild(fill);
-      wrap.append(labels, bar);
+      wrap.innerHTML = `<div class="dim-labels"><span>${d.left}</span><span>${d.right}</span></div>
+        <div class="dim-bar"><div class="dim-fill" style="width:${Math.max(8, Math.min(92, d.value))}%"></div></div>`;
       dimsEl.appendChild(wrap);
     });
 
-    // Badges
     const badges = computeBadges(withCrowd, counted);
-    const badgesEl = $('badges');
-    badgesEl.textContent = '';
+    const bEl = $('badges');
+    bEl.textContent = '';
     badges.forEach(b => {
       const el = document.createElement('span');
-      el.className = 'badge' + (b.earned ? ' earned' : '');
+      el.className = 'badge earned';
       el.textContent = b.label;
-      badgesEl.appendChild(el);
+      bEl.appendChild(el);
     });
 
-    // Friend challenge result
-    if (friend) {
+    if (friendPicks) {
       let same = 0, both = 0;
-      for (const q of Q) {
-        if (friend[q.id] && my[q.id]) {
+      Q.forEach(q => {
+        if (friendPicks[q.id] && my[q.id]) {
           both++;
-          if (friend[q.id] === my[q.id]) same++;
+          if (friendPicks[q.id] === my[q.id]) same++;
         }
-      }
+      });
       if (both) {
-        const fr = $('friendRes');
-        fr.textContent = '';
-        const big = document.createElement('strong');
-        big.textContent = `You and your friend are ${Math.round(100 * same / both)}% alike`;
-        const sm = document.createElement('span');
-        sm.textContent = `Same answer on ${same} of ${both} questions. Send them your own link to see who matches more people.`;
-        fr.append(big, sm);
-        fr.hidden = false;
+        $('friendRes').hidden = false;
+        $('friendRes').innerHTML = `<strong>You and your friend are ${Math.round(100 * same / both)}% alike</strong>
+          <span>Same answer on ${same} of ${both} questions.</span>`;
       }
-    }
+    } else $('friendRes').hidden = true;
 
-    sum = { withCrowd, counted, title: $('sumTitle').textContent, rows, type: pt.name, dims: pt.dims };
-    $('fbShare').href = 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(challengeUrl());
+    sum = { withCrowd, counted, title: $('sumTitle').textContent, rows, type: pt.name };
+    const code = Q.map(q => my[q.id] || '-').join('');
+    const challenge = SHARE_URL + '#with-' + code;
+    $('fbShare').href = 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(challenge);
+
+    if (!confettiFired && typeof confetti === 'function') {
+      confettiFired = true;
+      confetti({ particleCount: 100, spread: 70, origin: { y: 0.65 }, colors: ['#ff4f6d', '#1aa6b7', '#ffd34d'] });
+    }
     drawCard();
-    showMatchUI();
   }
 
   function caption() {
-    if (sum && sum.counted) {
-      return `I'm ${sum.type}, and my nature matched most people on ${sum.withCrowd}/${sum.counted} questions. How alike are we? Take the test: ${challengeUrl()}`;
-    }
-    return `I'm ${sum ? sum.type : 'one of a kind'}. How alike are we? Take the test: ${challengeUrl()}`;
-  }
-
-  // Score card
-  function fitText(x, text, maxW) {
-    if (x.measureText(text).width <= maxW) return text;
-    let t = text;
-    while (t.length > 1 && x.measureText(t + '…').width > maxW) t = t.slice(0, -1);
-    return t + '…';
-  }
-  function wrap(x, text, left, top, maxW, lh, maxLines) {
-    const words = text.split(' ');
-    let line = '', y = top, n = 0;
-    for (const w of words) {
-      const test = line ? line + ' ' + w : w;
-      if (x.measureText(test).width > maxW && line) {
-        x.fillText(line, left, y);
-        y += lh;
-        line = w;
-        if (++n >= maxLines - 1) break;
-      } else line = test;
-    }
-    x.fillText(fitText(x, line, maxW), left, y);
-    return y;
+    if (sum && sum.counted) return `I'm ${sum.type}. Matched most people on ${sum.withCrowd}/${sum.counted}. How alike are we? ${SHARE_URL}`;
+    return `I played Would You Rather Arena. Your turn: ${SHARE_URL}`;
   }
 
   function drawCard() {
     if (!sum) return;
-    const cv = $('card');
-    const x = cv.getContext('2d');
-    const S = 1080;
-    const D = '"Bricolage Grotesque", sans-serif';
-    const B = '"DM Sans", sans-serif';
-
-    // Background split
-    x.fillStyle = '#ff4f6d';
-    x.fillRect(0, 0, S, S);
-    x.fillStyle = '#1aa6b7';
-    x.beginPath();
-    x.moveTo(S, 0);
-    x.lineTo(S, S);
-    x.lineTo(0, S);
-    x.closePath();
-    x.fill();
-
-    // Card
+    const cv = $('card'), x = cv.getContext('2d'), S = 1080;
+    x.fillStyle = '#ff4f6d'; x.fillRect(0, 0, S, S);
+    x.fillStyle = '#1aa6b7'; x.beginPath(); x.moveTo(S,0); x.lineTo(S,S); x.lineTo(0,S); x.closePath(); x.fill();
     x.fillStyle = '#171826';
-    x.beginPath();
-    if (x.roundRect) x.roundRect(60, 60, S - 120, S - 120, 48);
-    else x.rect(60, 60, S - 120, S - 120);
-    x.fill();
-
-    x.textBaseline = 'alphabetic';
-    x.font = `800 42px ${D}`;
-    x.fillStyle = '#ff4f6d';
-    x.fillText('WOULD YOU RATHER', 130, 170);
-    x.fillStyle = '#2cc4d6';
-    x.fillText('ARENA', 130 + x.measureText('WOULD YOU RATHER ').width, 170);
-
-    let y;
+    if (x.roundRect) { x.beginPath(); x.roundRect(60,60,S-120,S-120,48); x.fill(); }
+    else x.fillRect(60,60,S-120,S-120);
+    x.fillStyle = '#ff4f6d'; x.font = '800 42px Bricolage Grotesque, sans-serif';
+    x.fillText('WOULD YOU RATHER', 130, 180);
+    x.fillStyle = '#2cc4d6'; x.fillText('ARENA', 130 + x.measureText('WOULD YOU RATHER ').width, 180);
+    x.fillStyle = '#fff'; x.font = '800 56px Bricolage Grotesque, sans-serif';
+    x.fillText(sum.type || 'Player', 130, 320);
+    x.fillStyle = '#c9cbe0'; x.font = '500 28px DM Sans, sans-serif';
+    x.fillText(sum.title || '', 130, 380);
     if (sum.counted) {
-      x.fillStyle = '#ffffff';
-      x.font = `800 240px ${D}`;
-      const big = String(sum.withCrowd);
-      x.fillText(big, 120, 420);
-      const w = x.measureText(big).width;
-      x.fillStyle = '#7f8199';
-      x.font = `800 100px ${D}`;
-      x.fillText('/' + sum.counted, 140 + w, 420);
-      x.fillStyle = '#c9cbe0';
-      x.font = `500 32px ${B}`;
-      x.fillText('times I matched most people', 132, 475);
-      y = 560;
-    } else {
-      x.fillStyle = '#ffffff';
-      x.font = `800 100px ${D}`;
-      x.fillText('First player!', 125, 360);
-      y = 450;
+      x.fillStyle = '#fff'; x.font = '800 180px Bricolage Grotesque, sans-serif';
+      x.fillText(String(sum.withCrowd), 130, 600);
+      x.fillStyle = '#7f8199'; x.font = '800 80px Bricolage Grotesque, sans-serif';
+      x.fillText('/' + sum.counted, 130 + x.measureText(String(sum.withCrowd)).width + 20, 600);
     }
-
-    x.fillStyle = '#ffffff';
-    x.font = `800 52px ${D}`;
-    y = wrap(x, sum.title, 130, y, 820, 58, 2) + 50;
-
-    x.fillStyle = '#2cc4d6';
-    x.font = `800 40px ${D}`;
-    x.fillText(fitText(x, sum.type, 820), 130, y);
-    y += 70;
-
-    // Key differences
-    const bold = sum.rows.slice().sort((a, b) => (a.share ?? 101) - (b.share ?? 101)).slice(0, 3);
-    x.fillStyle = '#7f8199';
-    x.font = `700 24px ${B}`;
-    x.fillText("WHERE I'M DIFFERENT", 130, y);
-    y += 50;
-
-    for (const r of bold) {
-      const tag = r.share == null ? 'first' : r.share + '%';
-      x.font = `700 26px ${B}`;
-      const tw = x.measureText(tag).width;
-      x.fillStyle = r.share != null && r.share < 50 ? '#ff4f6d' : '#2cc4d6';
-      x.fillText(tag, S - 130 - tw, y);
-      x.font = `500 32px ${B}`;
-      x.fillStyle = '#ffffff';
-      x.fillText(fitText(x, r.text, 820 - tw - 30), 130, y);
-      y += 52;
-    }
-
-    x.fillStyle = '#ffd34d';
-    x.font = `800 36px ${D}`;
-    x.fillText('How alike are we? Take the test', 130, 960);
+    x.fillStyle = '#ffd34d'; x.font = '800 36px Bricolage Grotesque, sans-serif';
+    x.fillText('How alike are we?', 130, 920);
   }
 
-  function renderStatus() {
-    const dot = $('dot');
-    const txt = $('statusText');
-    dot.classList.toggle('live', mode === 'live');
-    const n = players();
-    if (mode === 'live') txt.textContent = `Live · ${n} ${n === 1 ? 'player' : 'players'}`;
-    else if (mode === 'connecting') txt.textContent = 'Connecting to live results…';
-    else txt.textContent = 'Playing on this device only';
-
-    $('footNote').textContent =
-      mode === 'live' && !canWrite
-        ? "You can see everyone's results, but your answers could not be saved."
-        : mode === 'local'
-          ? 'Live results are off, so percentages only include your answers.'
-          : '';
-  }
-
-  // Actions
   function vote(side) {
     if (idx >= Q.length) return;
     const q = Q[idx];
     if (my[q.id] === side) return;
-
     my = { ...my, [q.id]: side };
-    try { localStorage.setItem(LS, JSON.stringify(my)); } catch (_) {}
-
-    // Feedback
-    playClick();
-    if (navigator.vibrate) navigator.vibrate(12);
+    try { localStorage.setItem(LS_PICKS, JSON.stringify(my)); } catch {}
+    if (navigator.vibrate) navigator.vibrate(10);
     const coin = $('orCoin');
-    coin.classList.remove('spin');
-    void coin.offsetWidth;
-    coin.classList.add('spin');
-
-    render();
-    renderStatus();
-    saveShared();
-    if (joined) {
-      clearTimeout(profileTimer);
-      profileTimer = setTimeout(updateProfilePicks, 800);
-    }
+    coin.classList.remove('spin'); void coin.offsetWidth; coin.classList.add('spin');
+    renderGame();
+    if (currentPack === 'classic') saveShared();
   }
 
   function go(d) {
     idx = Math.min(Q.length, Math.max(0, idx + d));
-    render();
+    renderGame();
   }
 
-  $('optA').addEventListener('click', () => vote('a'));
-  $('optB').addEventListener('click', () => vote('b'));
-  $('prev').addEventListener('click', () => go(-1));
-  $('next').addEventListener('click', () => go(1));
-  $('review').addEventListener('click', () => {
-    confettiFired = false;
-    idx = 0;
-    render();
-  });
-  $('clearAll').addEventListener('click', () => {
-    if (!confirm('Clear all your answers and start over?')) return;
-    my = {};
-    synced = {};
-    try {
-      localStorage.removeItem(LS);
-      localStorage.removeItem(LS_SYNC);
-    } catch (_) {}
-    confettiFired = false;
-    idx = 0;
-    render();
-    renderStatus();
-    saveShared();
-  });
-
-  $('copyCaption').addEventListener('click', async () => {
-    const text = caption();
-    try {
-      await navigator.clipboard.writeText(text);
-      $('shareNote').textContent = 'Caption copied. Paste it into your post.';
-    } catch (_) {
-      $('shareNote').textContent = text;
-    }
-  });
-
-  function cardBlob() {
-    return new Promise(r => $('card').toBlob(r, 'image/png'));
-  }
-
-  $('saveCard').addEventListener('click', async () => {
-    const blob = await cardBlob();
-    if (!blob) return;
-    const file = new File([blob], 'would-you-rather-score.png', { type: 'image/png' });
-    if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      try {
-        await navigator.share({ files: [file], text: caption() });
-        $('shareNote').textContent = 'Shared.';
-        return;
-      } catch (e) {
-        if (e && e.name === 'AbortError') return;
-      }
-    }
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = file.name;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 4000);
-    $('shareNote').textContent = 'Image saved. Add it to your post with the caption.';
-  });
-
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawCard);
-
-  document.addEventListener('keydown', e => {
-    if (e.target.closest && e.target.closest('input, textarea')) return;
-    const k = e.key.toLowerCase();
-    if (k === 'a') vote('a');
-    else if (k === 'b') vote('b');
-    else if (k === 'arrowright' || k === 'enter') {
-      if (idx < Q.length && my[Q[idx].id]) go(1);
-    } else if (k === 'arrowleft') go(-1);
-  });
-
-  // Firebase shared results
   let writing = false, pending = false;
   async function saveShared() {
-    if (!statsRef || !canWrite) return;
+    if (!statsRef || !canWrite || currentPack !== 'classic') return;
     if (writing) { pending = true; return; }
     writing = true;
-    const target = { ...my };
-    const delta = {};
-    if (!Object.keys(synced).length && Object.keys(target).length) {
-      delta.players = FV.increment(1);
-    }
-    for (const q of Q) {
-      const was = synced[q.id];
-      const now = target[q.id];
+    const target = { ...my }, delta = {};
+    if (!Object.keys(synced).length && Object.keys(target).length) delta.players = FV.increment(1);
+    for (const q of PACKS.classic.qs) {
+      const was = synced[q.id], now = target[q.id];
       if (was === now) continue;
       if (was) delta[q.id + '_' + was] = FV.increment(-1);
       if (now) delta[q.id + '_' + now] = FV.increment(1);
@@ -1416,244 +818,187 @@ h1 .b { color: var(--b); }
     try {
       if (Object.keys(delta).length) await statsRef.set(delta, { merge: true });
       synced = target;
-      try { localStorage.setItem(LS_SYNC, JSON.stringify(synced)); } catch (_) {}
-    } catch (e) {
-      canWrite = false;
-      renderStatus();
-    }
+      try { localStorage.setItem(LS_SYNC, JSON.stringify(synced)); } catch {}
+    } catch { canWrite = false; }
     writing = false;
-    if (pending) {
-      pending = false;
-      saveShared();
-    }
+    if (pending) { pending = false; saveShared(); }
   }
 
-  // Best match
-  function setJoined(v) {
-    joined = v;
+  function generateCode() {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let c = '';
+    for (let i = 0; i < 6; i++) c += chars[Math.floor(Math.random() * chars.length)];
+    return c;
+  }
+
+  async function createRoom() {
+    if (!fs || !auth) return alert('Still connecting to Firebase…');
     try {
-      v ? localStorage.setItem(LS_JOINED, '1') : localStorage.removeItem(LS_JOINED);
-    } catch (_) {}
-  }
-
-  async function ensureAuth() {
-    const a = firebase.auth();
-    if (a.currentUser) return a.currentUser;
-    return (await a.signInAnonymously()).user;
-  }
-
-  function showMatchUI() {
-    if (!fs) return;
-    $('matchbox').hidden = false;
-    $('matchForm').hidden = joined;
-    $('matchResults').hidden = !joined;
-    if (joined && !matchesLoaded) loadMatches();
-  }
-
-  async function updateProfilePicks() {
-    if (!fs || !joined) return;
-    try {
-      const u = await ensureAuth();
-      await fs.collection('profiles').doc(u.uid).update({
-        picks: { ...my },
-        updatedAt: FV.serverTimestamp()
+      const user = auth.currentUser || (await auth.signInAnonymously()).user;
+      const code = generateCode();
+      await fs.collection('rooms').doc(code).set({
+        host: user.uid,
+        createdAt: FV.serverTimestamp(),
+        status: 'lobby',
+        pack: 'classic',
+        players: { [user.uid]: { name: 'Host', joinedAt: Date.now() } }
       });
-      matchesLoaded = false;
-      if (idx >= Q.length) showMatchUI();
-    } catch (_) {}
-  }
-
-  function renderMatches(list) {
-    const box = $('matchList');
-    box.textContent = '';
-    list.forEach((m, i) => {
-      const c = document.createElement('div');
-      c.className = 'mcard';
-      const rank = document.createElement('div');
-      rank.className = 'rank';
-      rank.textContent = i === 0 ? 'Best match' : '#' + (i + 1) + ' match';
-      const score = document.createElement('div');
-      score.className = 'mscore';
-      score.textContent = m.same + ' ';
-      score.appendChild(Object.assign(document.createElement('small'), {
-        textContent: '/ ' + Q.length + ' same answers'
-      }));
-      const name = document.createElement('div');
-      name.className = 'mname';
-      name.textContent = m.name;
-      const contact = document.createElement('div');
-      contact.className = 'mcontact';
-      if (/^https:\/\//i.test(m.contact)) {
-        const a = document.createElement('a');
-        a.href = m.contact;
-        a.target = '_blank';
-        a.rel = 'noopener noreferrer nofollow';
-        a.textContent = m.contact;
-        contact.appendChild(a);
-      } else {
-        contact.textContent = m.contact;
-      }
-      const both = document.createElement('div');
-      both.className = 'mboth';
-      both.textContent = m.both.length ? 'You both: ' + m.both.slice(0, 3).join(' · ') : '';
-      c.append(rank, score, name, contact, both);
-      box.appendChild(c);
-    });
-  }
-
-  async function loadMatches() {
-    matchesLoaded = true;
-    $('matchNote').textContent = 'Finding your matches…';
-    try {
-      const u = await ensureAuth();
-      const snap = await fs.collection('profiles').orderBy('updatedAt', 'desc').limit(500).get();
-      const list = [];
-      snap.forEach(d => {
-        if (d.id === u.uid) return;
-        const v = d.data();
-        if (!v || typeof v.picks !== 'object' || !v.picks) return;
-        let same = 0;
-        const both = [];
-        for (const q of Q) {
-          if (my[q.id] && v.picks[q.id] === my[q.id]) {
-            same++;
-            both.push(my[q.id] === 'a' ? q.a : q.b);
-          }
-        }
-        list.push({
-          name: String(v.name || 'Someone').slice(0, 40),
-          contact: String(v.contact || '').slice(0, 80),
-          same,
-          both
-        });
-      });
-      list.sort((a, b) => b.same - a.same);
-      renderMatches(list.slice(0, 3));
-      $('matchNote').textContent = list.length
-        ? ''
-        : "You're the first to join. Check back later to see your matches.";
+      roomId = code;
+      listenRoom(code);
+      $('roomCreate').hidden = true;
+      $('roomActive').hidden = false;
+      $('roomCodeDisplay').textContent = code;
+      $('roomNote').textContent = 'Share this code with friends. Start when ready.';
     } catch (e) {
-      matchesLoaded = false;
-      if (e && e.code === 'permission-denied') {
-        setJoined(false);
-        showMatchUI();
-        $('matchNote').textContent = 'Add your details to see your matches.';
-      } else {
-        $('matchNote').textContent = "Couldn't load matches. Tap Refresh to try again.";
-      }
+      alert('Could not create room: ' + (e.message || e));
     }
   }
 
-  $('matchForm').addEventListener('submit', async e => {
-    e.preventDefault();
-    const name = $('mName').value.trim();
-    const contact = $('mContact').value.trim();
-    if (!name || !contact) {
-      $('matchNote').textContent = 'Add your name and a way to reach you.';
-      return;
-    }
-    if (!$('mAgree').checked) {
-      $('matchNote').textContent = 'Tick the box to agree before joining.';
-      return;
-    }
-    $('mSubmit').disabled = true;
-    $('matchNote').textContent = 'Saving…';
+  async function joinRoom(code) {
+    code = (code || '').trim().toUpperCase();
+    if (!code || !fs) return;
     try {
-      const u = await ensureAuth();
-      await fs.collection('profiles').doc(u.uid).set({
-        name,
-        contact,
-        picks: { ...my },
-        updatedAt: FV.serverTimestamp()
+      const user = auth.currentUser || (await auth.signInAnonymously()).user;
+      const ref = fs.collection('rooms').doc(code);
+      const snap = await ref.get();
+      if (!snap.exists) return alert('Room not found');
+      await ref.update({ ['players.' + user.uid]: { name: 'Player', joinedAt: Date.now() } });
+      roomId = code;
+      listenRoom(code);
+      $('roomCreate').hidden = true;
+      $('roomActive').hidden = false;
+      $('roomCodeDisplay').textContent = code;
+    } catch (e) {
+      alert('Could not join: ' + (e.message || e));
+    }
+  }
+
+  function listenRoom(code) {
+    if (roomUnsub) roomUnsub();
+    roomUnsub = fs.collection('rooms').doc(code).onSnapshot(snap => {
+      if (!snap.exists) return;
+      roomData = snap.data();
+      const list = $('roomPlayers');
+      list.textContent = '';
+      Object.entries(roomData.players || {}).forEach(([uid, p]) => {
+        const row = document.createElement('div');
+        row.className = 'player-row';
+        row.innerHTML = `<span>${p.name || 'Player'}</span><span>${uid === roomData.host ? 'Host' : 'Joined'}</span>`;
+        list.appendChild(row);
       });
-      setJoined(true);
-      matchesLoaded = false;
-      $('matchNote').textContent = '';
-      showMatchUI();
-    } catch (err) {
-      console.error('Best match save failed', err);
-      const code = (err && err.code) || '';
-      const why = {
-        'auth/operation-not-allowed': 'Anonymous sign-in is turned off in Firebase.',
-        'auth/admin-restricted-operation': 'Anonymous sign-in is turned off in Firebase.',
-        'auth/unauthorized-domain': 'This website is not in Firebase Authorized domains.',
-        'auth/requests-from-referer-are-blocked': 'The Firebase API key does not allow this website.',
-        'permission-denied': 'Firestore rules are blocking the save.',
-        'auth/network-request-failed': 'Network problem. Check your connection.'
-      }[code] || 'Please try again.';
-      $('matchNote').textContent = `Couldn't save your details. ${why}${code ? ' (' + code + ')' : ''}`;
-    }
-    $('mSubmit').disabled = false;
-  });
-
-  $('mRefresh').addEventListener('click', () => {
-    matchesLoaded = false;
-    showMatchUI();
-  });
-
-  $('mRemove').addEventListener('click', async () => {
-    $('mRemove').disabled = true;
-    try {
-      const u = await ensureAuth();
-      await fs.collection('profiles').doc(u.uid).delete();
-      setJoined(false);
-      $('matchList').textContent = '';
-      showMatchUI();
-      $('matchNote').textContent = 'Your details were removed.';
-    } catch (_) {
-      $('matchNote').textContent = "Couldn't remove your details. Try again.";
-    }
-    $('mRemove').disabled = false;
-  });
-
-  function loadScript(src) {
-    return new Promise((res, rej) => {
-      const s = document.createElement('script');
-      s.src = src;
-      s.onload = res;
-      s.onerror = rej;
-      document.head.appendChild(s);
+      if (roomData.status === 'playing') {
+        startPack('classic');
+        gameMode = 'room';
+      }
     });
   }
+
+  document.querySelectorAll('.mode-card').forEach(card => {
+    card.onclick = () => {
+      const m = card.dataset.mode;
+      if (m === 'classic') startPack('classic');
+      else if (m === 'categories') renderCatSelect();
+      else if (m === 'room') { show('roomLobby'); $('roomCreate').hidden = false; $('roomActive').hidden = true; }
+      else if (m === 'challenge') {
+        alert('Answer the Classic quiz first, then use “Copy caption” or Facebook share to challenge friends.');
+        startPack('classic');
+      }
+    };
+  });
+
+  $('playDaily').onclick = startDaily;
+  $('backFromCat').onclick = renderHome;
+  $('backFromRoom').onclick = () => { if (roomUnsub) roomUnsub(); roomId = null; renderHome(); };
+  $('backFromGame').onclick = renderHome;
+  $('createRoomBtn').onclick = createRoom;
+  $('joinRoomBtn').onclick = () => joinRoom($('joinCode').value);
+  $('leaveRoomBtn').onclick = () => { if (roomUnsub) roomUnsub(); roomId = null; renderHome(); };
+  $('startRoomBtn').onclick = async () => {
+    if (!roomId || !fs) return;
+    await fs.collection('rooms').doc(roomId).update({ status: 'playing' });
+  };
+  $('copyRoomLink').onclick = () => {
+    const link = SHARE_URL + '?room=' + roomId;
+    navigator.clipboard.writeText(link).then(() => $('roomNote').textContent = 'Invite link copied!');
+  };
+
+  $('optA').onclick = () => vote('a');
+  $('optB').onclick = () => vote('b');
+  $('prev').onclick = () => go(-1);
+  $('next').onclick = () => go(1);
+  $('review').onclick = () => { confettiFired = false; idx = 0; show('game'); renderGame(); };
+  $('goHome').onclick = renderHome;
+  $('copyCaption').onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(caption());
+      $('shareNote').textContent = 'Caption copied!';
+    } catch { $('shareNote').textContent = caption(); }
+  };
+  $('saveCard').onclick = async () => {
+    const blob = await new Promise(r => $('card').toBlob(r, 'image/png'));
+    if (!blob) return;
+    const file = new File([blob], 'wyr-score.png', { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file], text: caption() }); return; } catch {}
+    }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'wyr-score.png';
+    a.click();
+  };
+
+  document.addEventListener('keydown', e => {
+    if (e.target.closest('input')) return;
+    const k = e.key.toLowerCase();
+    if (k === 'a') vote('a');
+    else if (k === 'b') vote('b');
+    else if (k === 'arrowright' || k === 'enter') { if (idx < Q.length && my[Q[idx]?.id]) go(1); }
+    else if (k === 'arrowleft') go(-1);
+  });
 
   async function connect() {
-    if (!window.FIREBASE_CONFIG) return;
-    const timer = setTimeout(() => {
-      if (mode === 'connecting') {
-        mode = 'local';
-        renderStatus();
-      }
-    }, 10000);
+    if (!window.FIREBASE_CONFIG) { mode = 'local'; return; }
     try {
-      await loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js');
-      await loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js');
-      await loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js');
+      await new Promise((res, rej) => {
+        const s = document.createElement('script');
+        s.src = 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js';
+        s.onload = res; s.onerror = rej; document.head.appendChild(s);
+      });
+      await new Promise((res, rej) => {
+        const s = document.createElement('script');
+        s.src = 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js';
+        s.onload = res; s.onerror = rej; document.head.appendChild(s);
+      });
+      await new Promise((res, rej) => {
+        const s = document.createElement('script');
+        s.src = 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js';
+        s.onload = res; s.onerror = rej; document.head.appendChild(s);
+      });
       firebase.initializeApp(window.FIREBASE_CONFIG);
       FV = firebase.firestore.FieldValue;
       fs = firebase.firestore();
+      auth = firebase.auth();
       statsRef = fs.collection('stats').doc('tallies');
-      if (idx >= Q.length) showMatchUI();
       statsRef.onSnapshot(snap => {
-        clearTimeout(timer);
         shared = snap.exists ? snap.data() : {};
         mode = 'live';
-        render();
-        renderStatus();
-      }, () => {
-        clearTimeout(timer);
-        mode = 'local';
-        renderStatus();
-      });
-      saveShared();
-    } catch (_) {
-      clearTimeout(timer);
+        $('dot').classList.add('live');
+        $('statusText').textContent = `Live · ${shared.players || 0} players`;
+      }, () => { mode = 'local'; $('statusText').textContent = 'Local only'; });
+
+      const params = new URLSearchParams(location.search);
+      if (params.get('room')) {
+        show('roomLobby');
+        joinRoom(params.get('room'));
+      }
+    } catch {
       mode = 'local';
-      renderStatus();
+      $('statusText').textContent = 'Local only';
     }
   }
 
-  render();
-  renderStatus();
+  renderHome();
+  checkChallenge();
   connect();
 })();
 </script>
