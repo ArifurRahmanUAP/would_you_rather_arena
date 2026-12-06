@@ -1,0 +1,1162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Would You Rather Arena</title>
+<meta name="description" content="Daily questions, personality scores, rooms with friends and a leaderboard. Which is more like you?">
+<meta name="theme-color" content="#171826">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Would You Rather Arena">
+<meta property="og:description" content="Daily questions, personality scores, rooms with friends and a leaderboard. Which is more like you?">
+<meta property="og:image" content="https://arifurrahmanuap.github.io/would_you_rather_arena/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:wght@400;500;700&family=DM+Mono:wght@500&display=swap">
+<style>
+/* Layout: toolbar + daily card on top, one question at a time as two facing halves, results with traits, panels for rooms, leaderboard, badges */
+:root {
+  --bg: #eef0f7; --ink: #171826; --muted: #5d6078; --line: #d6d9e8; --card: #ffffff;
+  --a: #ff4f6d; --a-soft: #ffd6de; --b: #1aa6b7; --b-soft: #c8eef2; --coin: #171826; --coin-ink: #ffffff; --gold: #f2b01e;
+  --display: "Bricolage Grotesque", "Space Grotesk", system-ui, sans-serif;
+  --body: "DM Sans", system-ui, -apple-system, sans-serif;
+  --mono: "DM Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11121b; --ink: #f1f1f7; --muted: #9a9cb5; --line: #2a2c3d; --card: #1a1b27;
+    --a: #ff6b85; --a-soft: #4a1d29; --b: #2cc4d6; --b-soft: #123c43; --coin: #f1f1f7; --coin-ink: #11121b; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11121b; --ink: #f1f1f7; --muted: #9a9cb5; --line: #2a2c3d; --card: #1a1b27;
+  --a: #ff6b85; --a-soft: #4a1d29; --b: #2cc4d6; --b-soft: #123c43; --coin: #f1f1f7; --coin-ink: #11121b; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+[hidden] { display: none !important; }
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.wrap { max-width: 980px; margin: 0 auto; padding-block: 24px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 18px; }
+header { display: flex; justify-content: space-between; align-items: end; gap: 12px; flex-wrap: wrap; }
+h1 { margin: 0; font-family: var(--display); font-weight: 800; font-size: clamp(28px, 5vw, 44px); letter-spacing: -.02em; line-height: 1; text-wrap: balance; }
+h1 .a { color: var(--a); } h1 .b { color: var(--b); }
+.status { font-family: var(--mono); font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+.dot.live { background: #2fbf71; box-shadow: 0 0 0 4px color-mix(in srgb, #2fbf71 25%, transparent); }
+
+.toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+select, input[type="text"] { font: 500 14px var(--body); color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 99px; padding: 9px 14px; min-width: 0; }
+select:focus-visible, input:focus-visible { outline: 2px solid var(--b); outline-offset: 1px; }
+.chip { border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 99px; padding: 8px 14px; font: 500 13px var(--body); cursor: pointer; }
+.chip:hover { border-color: var(--ink); }
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+.daily { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 18px; display: grid; gap: 12px; }
+.dhead { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.dhead b { font-family: var(--display); font-size: 18px; font-weight: 800; }
+.streak { font-family: var(--mono); font-size: 12px; background: var(--a-soft); color: var(--ink); padding: 5px 10px; border-radius: 99px; }
+.dopts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.dopt { position: relative; overflow: hidden; border: 0; border-radius: 16px; padding: 16px; min-height: 84px; color: #fff; font: 800 clamp(16px, 2.6vw, 21px)/1.1 var(--display); text-align: left; cursor: pointer; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; isolation: isolate; }
+.dopt.a { background: var(--a); } .dopt.b { background: var(--b); }
+.dopt:disabled { cursor: default; }
+.dopt .dpct { font-size: 26px; display: none; font-variant-numeric: tabular-nums; }
+.dopt .dfill { position: absolute; inset: auto 0 0 0; height: 0; background: rgba(0,0,0,.22); z-index: -1; transition: height .7s ease; }
+.daily.voted .dpct { display: block; }
+.daily.voted .dopt:not(.picked) { filter: saturate(.55) brightness(.92); }
+
+.progress { display: flex; gap: 4px; }
+.progress span { flex: 1; height: 6px; border-radius: 3px; background: var(--line); }
+.progress span.done-a { background: var(--a); } .progress span.done-b { background: var(--b); }
+.progress span.now { outline: 2px solid var(--ink); outline-offset: 1px; }
+.qhead { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.qnum { font-family: var(--mono); font-size: 13px; color: var(--muted); letter-spacing: .06em; text-transform: uppercase; }
+.prompt { font-family: var(--display); font-weight: 600; font-size: clamp(20px, 3vw, 26px); margin: 0; }
+
+.arena { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.opt { position: relative; overflow: hidden; min-height: clamp(200px, 34vw, 320px); border: 0; border-radius: 22px; cursor: pointer; text-align: left;
+  padding: 24px; display: flex; flex-direction: column; justify-content: space-between; gap: 16px; color: #fff; font: inherit; isolation: isolate; min-width: 0; transition: transform .15s ease, filter .2s; }
+.opt.a { background: var(--a); } .opt.b { background: var(--b); }
+.opt:hover { transform: translateY(-3px); } .opt:active { transform: scale(.98); }
+.opt:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.opt .label { font-family: var(--display); font-weight: 800; font-size: clamp(22px, 3.6vw, 36px); line-height: 1.05; letter-spacing: -.01em; text-wrap: balance; }
+.opt .key { font-family: var(--mono); font-size: 12px; opacity: .8; }
+.opt .fill { position: absolute; inset: auto 0 0 0; height: 0; background: rgba(0,0,0,.22); z-index: -1; transition: height .8s cubic-bezier(.2,.8,.2,1); }
+.opt .result { display: none; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.opt .pct { font-family: var(--display); font-weight: 800; font-size: clamp(44px, 8vw, 84px); line-height: .9; font-variant-numeric: tabular-nums; }
+.opt .count { font-family: var(--mono); font-size: 13px; opacity: .9; }
+.opt .mine { position: absolute; top: 16px; right: 16px; background: #fff; color: #171826; font-family: var(--mono); font-size: 11px; padding: 5px 9px; border-radius: 99px; letter-spacing: .06em; text-transform: uppercase; display: none; }
+.voted .opt .result { display: flex; } .voted .opt .key { display: none; }
+.voted .opt:not(.picked) { filter: saturate(.55) brightness(.92); }
+.voted .opt.picked .mine { display: block; }
+.or { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 58px; height: 58px; border-radius: 50%; background: var(--coin); color: var(--coin-ink);
+  display: grid; place-items: center; font-family: var(--display); font-weight: 800; font-size: 18px; border: 5px solid var(--bg); pointer-events: none; z-index: 2; }
+
+.controls { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.btn { border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 99px; padding: 11px 18px; font: 500 14px var(--body); cursor: pointer; }
+.btn:hover { border-color: var(--ink); }
+.btn.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); font-weight: 700; }
+.btn:disabled { opacity: .4; cursor: default; }
+.btn:focus-visible, .chip:focus-visible, .dopt:focus-visible { outline: 2px solid var(--a); outline-offset: 2px; }
+.btn.fb { background: #1877f2; color: #fff; border-color: #1877f2; font-weight: 700; text-decoration: none; display: inline-block; }
+.btnrow { display: flex; gap: 8px; flex-wrap: wrap; }
+.reaction { font-size: 14px; color: var(--muted); min-height: 1.4em; flex: 1 1 200px; text-align: center; }
+
+.summary { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 28px; display: grid; gap: 18px; }
+.summary h2 { margin: 0; font-family: var(--display); font-weight: 800; font-size: clamp(26px, 4vw, 38px); letter-spacing: -.02em; text-wrap: balance; }
+.summary p { margin: 0; color: var(--muted); max-width: 60ch; line-height: 1.5; }
+.score { font-family: var(--display); font-weight: 800; font-size: clamp(56px, 10vw, 96px); line-height: .9; font-variant-numeric: tabular-nums; }
+.score small { font-size: .35em; color: var(--muted); }
+.friendres { background: var(--a); color: #fff; border-radius: 18px; padding: 18px 20px; display: grid; gap: 4px; }
+.friendres strong { font-family: var(--display); font-weight: 800; font-size: clamp(30px, 5vw, 44px); line-height: 1; }
+.ptype { display: grid; gap: 2px; }
+.ptype-label { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.ptype strong { font-family: var(--display); font-weight: 800; font-size: clamp(22px, 3.4vw, 30px); color: var(--b); }
+.ptype span:last-child { color: var(--muted); font-size: 14px; }
+.traits { display: grid; gap: 10px; }
+.trait { display: grid; grid-template-columns: 110px 1fr 44px; gap: 10px; align-items: center; font-size: 14px; }
+.trait .bar { height: 12px; border-radius: 6px; background: var(--line); overflow: hidden; }
+.trait .bar i { display: block; height: 100%; background: var(--b); border-radius: 6px; }
+.trait .v { font-family: var(--mono); font-size: 12px; text-align: right; }
+.list { display: grid; gap: 8px; }
+.row { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); min-width: 0; }
+.row .what { min-width: 0; } .row .what b { display: block; font-weight: 700; } .row .what span { font-size: 13px; color: var(--muted); }
+.tag { font-family: var(--mono); font-size: 11px; padding: 4px 9px; border-radius: 99px; white-space: nowrap; }
+.tag.with { background: var(--b-soft); color: var(--ink); } .tag.against { background: var(--a-soft); color: var(--ink); } .tag.solo { background: var(--line); color: var(--ink); }
+
+.sharebox { display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); gap: 22px; align-items: center; }
+.sharebox canvas { width: 100%; height: auto; aspect-ratio: 1; border-radius: 16px; display: block; max-width: 100%; }
+.sharebox .acts { display: grid; gap: 10px; justify-items: start; min-width: 0; }
+.sharebox h3 { margin: 0; font-family: var(--display); font-weight: 800; font-size: 22px; }
+
+.matchbox { display: grid; gap: 14px; padding: 20px; border-radius: 18px; background: var(--b-soft); }
+.matchbox h3 { margin: 0; font-family: var(--display); font-weight: 800; font-size: 22px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.opt-tag { font-family: var(--mono); font-size: 11px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; padding: 4px 9px; border-radius: 99px; background: var(--line); color: var(--muted); }
+.mform { display: grid; gap: 8px; max-width: 520px; }
+.mform label { font-size: 13px; font-weight: 700; }
+.mform input[type="text"] { width: 100%; border-radius: 12px; padding: 12px 14px; font-weight: 400; font-size: 15px; }
+.check { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; font-weight: 400; color: var(--muted); line-height: 1.45; margin-top: 4px; }
+.check input { margin-top: 3px; accent-color: var(--a); }
+.mform .hint { font-size: 12px; color: var(--muted); margin-top: -2px; }
+.mform .btn { justify-self: start; margin-top: 6px; }
+.matches { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.mcard { border: 1px solid var(--line); border-radius: 16px; padding: 16px; display: grid; gap: 8px; align-content: start; min-width: 0; background: var(--card); }
+.mcard .rank { font-family: var(--mono); font-size: 11px; color: var(--muted); letter-spacing: .06em; text-transform: uppercase; }
+.mcard .mscore { font-family: var(--display); font-weight: 800; font-size: 30px; line-height: 1; font-variant-numeric: tabular-nums; color: var(--b); }
+.mcard .mscore small { font-size: 14px; color: var(--muted); font-weight: 600; }
+.mcard .mname { font-weight: 700; font-size: 16px; overflow-wrap: anywhere; }
+.mcard .mcontact { font-size: 14px; overflow-wrap: anywhere; user-select: all; }
+.mcard .mcontact a { color: var(--b); }
+.mcard .mboth { font-size: 12px; color: var(--muted); line-height: 1.4; }
+
+.panel { background: var(--card); border: 1px solid var(--line); border-radius: 18px; }
+.panel > summary { cursor: pointer; padding: 16px 18px; font-family: var(--display); font-weight: 800; font-size: 18px; display: flex; align-items: center; gap: 10px; list-style-position: inside; }
+.panel > summary:focus-visible { outline: 2px solid var(--a); outline-offset: 2px; border-radius: 18px; }
+.pbody { padding: 0 18px 18px; display: grid; gap: 12px; }
+.pbody p { margin: 0; color: var(--muted); line-height: 1.5; }
+.rowform { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.rowform input[type="text"] { flex: 1 1 160px; }
+.roomcode { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.roomcode b { font-family: var(--mono); font-size: 26px; letter-spacing: .18em; }
+.rmembers { display: grid; gap: 6px; }
+.rm { display: flex; justify-content: space-between; gap: 10px; padding: 9px 12px; border-radius: 12px; background: var(--bg); font-size: 14px; }
+.rm span:last-child { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: center; white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; white-space: normal; min-width: 180px; }
+.ab { display: inline-block; width: 24px; height: 24px; line-height: 24px; border-radius: 50%; color: #fff; font-weight: 700; font-size: 12px; }
+.ab.a { background: var(--a); } .ab.b { background: var(--b); }
+.alike { display: grid; gap: 4px; font-size: 14px; }
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+.lb { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.lb li { display: grid; grid-template-columns: 28px 1fr auto; gap: 10px; padding: 9px 12px; border-radius: 12px; background: var(--bg); align-items: center; }
+.lb li b { font-family: var(--mono); color: var(--muted); } .lb li span:last-child { font-family: var(--mono); }
+.lb li > span:nth-child(2) { overflow-wrap: anywhere; }
+.badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.badge { border: 1px solid var(--line); border-radius: 14px; padding: 12px; display: grid; gap: 4px; background: var(--bg); }
+.badge b { font-family: var(--display); font-size: 15px; } .badge span { font-size: 12px; color: var(--muted); line-height: 1.35; }
+.badge.on { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 18%, var(--card)); }
+.badge:not(.on) { opacity: .55; }
+.note { font-size: 13px; color: var(--muted); text-align: center; }
+#toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%) translateY(20px); background: var(--ink); color: var(--bg); padding: 12px 18px; border-radius: 99px; font-weight: 700; font-size: 14px; opacity: 0; pointer-events: none; transition: .3s; z-index: 50; max-width: calc(100vw - 32px); text-align: center; }
+#toast.on { opacity: 1; transform: translateX(-50%); }
+#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 40; }
+.banner { background: var(--ink); color: var(--bg); border-radius: 14px; padding: 12px 16px; font-weight: 700; text-align: center; }
+
+@media (max-width: 620px) {
+  .arena { grid-template-columns: 1fr; } .opt { min-height: 150px; padding: 20px; }
+  .sharebox { grid-template-columns: 1fr; }
+  .trait { grid-template-columns: 90px 1fr 40px; }
+  .summary { padding: 20px; }
+}
+@media (prefers-reduced-motion: reduce) { .opt, .opt .fill, .dopt .dfill, #toast { transition: none; } }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <h1>Would you <span class="a">rather</span> <span class="b">…</span></h1>
+    <div class="status" role="status"><span class="dot" id="dot"></span><span id="statusText">Connecting to live results…</span></div>
+  </header>
+
+  <div class="toolbar">
+    <label class="sr" for="packSel">Question pack</label>
+    <select id="packSel"></select>
+    <button class="chip" id="shufBtn" type="button" aria-pressed="false">Shuffle: off</button>
+    <button class="chip" id="sndBtn" type="button" aria-pressed="true">Sound: on</button>
+    <button class="chip" id="installBtn" type="button" hidden>Install app</button>
+  </div>
+
+  <section class="daily" id="daily" aria-label="Daily question">
+    <div class="dhead"><b>Daily question</b><span class="streak" id="dStreak"></span></div>
+    <div class="dopts">
+      <button class="dopt a" id="dA" type="button"><span id="dLabelA"></span><span class="dpct" id="dPctA"></span><span class="dfill" id="dFillA"></span></button>
+      <button class="dopt b" id="dB" type="button"><span id="dLabelB"></span><span class="dpct" id="dPctB"></span><span class="dfill" id="dFillB"></span></button>
+    </div>
+    <div class="note" id="dNote"></div>
+  </section>
+
+  <div class="progress" id="progress" aria-hidden="true"></div>
+  <div class="banner" id="challenge" hidden>A friend challenged you. Answer all 12 to see how alike you are.</div>
+
+  <section id="game">
+    <div style="display:grid; gap:16px">
+      <div class="qhead">
+        <p class="prompt" id="prompt">Which is more like you?</p>
+        <span class="qnum" id="qnum">Question 1 of 12</span>
+      </div>
+      <div class="arena" id="arena">
+        <button class="opt a" id="optA" type="button">
+          <span class="mine">Your pick</span><span class="label" id="labelA"></span><span class="key">Tap or press A</span>
+          <span class="result"><span class="pct" id="pctA">0%</span><span class="count" id="countA"></span></span><span class="fill" id="fillA"></span>
+        </button>
+        <button class="opt b" id="optB" type="button">
+          <span class="mine">Your pick</span><span class="label" id="labelB"></span><span class="key">Tap or press B</span>
+          <span class="result"><span class="pct" id="pctB">0%</span><span class="count" id="countB"></span></span><span class="fill" id="fillB"></span>
+        </button>
+        <div class="or">OR</div>
+      </div>
+      <div class="controls">
+        <div class="btnrow"><button class="btn" id="prev" type="button">← Back</button><button class="btn" id="undo" type="button">Undo</button></div>
+        <span class="reaction" id="reaction">Pick one. No skipping the hard ones.</span>
+        <div class="btnrow"><button class="btn" id="skip" type="button">Skip</button><button class="btn primary" id="next" type="button">Next →</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="summary" id="summary" hidden>
+    <div class="friendres" id="friendRes" hidden></div>
+    <div class="ptype" id="ptype"><span class="ptype-label">Your type</span><strong id="ptypeName"></strong><span id="ptypeDesc"></span></div>
+    <div class="traits" id="traits"></div>
+    <h2 id="sumTitle">You're done.</h2>
+    <div class="score" id="sumScore"></div>
+    <p id="sumText"></p>
+    <div class="matchbox" id="matchbox" hidden>
+      <h3>Find your best match <span class="opt-tag">Optional</span></h3>
+      <p>Leave your name and a way to reach you, and see the players whose answers are most like yours. People who join can see your details too.</p>
+      <form class="mform" id="matchForm" autocomplete="off">
+        <label for="mName">Your name</label>
+        <input type="text" id="mName" maxlength="40" required placeholder="e.g. Arif">
+        <label for="mContact">How people can reach you</label>
+        <input type="text" id="mContact" maxlength="80" required placeholder="Facebook or Instagram link, or email">
+        <div class="hint">Tip: share a social profile link rather than your phone number.</div>
+        <label class="check"><input type="checkbox" id="mAgree" required> I'm 18 or older, and I agree that other players who join can see my name, contact and answers.</label>
+        <button class="btn primary" type="submit" id="mSubmit">Find my best match</button>
+      </form>
+      <div id="matchResults" hidden>
+        <div class="matches" id="matchList"></div>
+        <div class="controls" style="margin-top:12px">
+          <button class="btn" type="button" id="mRefresh">Refresh matches</button>
+          <button class="btn" type="button" id="mRemove">Remove my details</button>
+        </div>
+      </div>
+      <div class="note" id="matchNote" role="status"></div>
+    </div>
+    <div class="sharebox">
+      <canvas id="card" width="1080" height="1080" aria-label="Your result card"></canvas>
+      <div class="acts">
+        <h3>Share your result on Facebook</h3>
+        <p>Save your result card, copy the caption, then post both on Facebook. Friends tap the link in the caption to play.</p>
+        <button class="btn primary" id="saveCard" type="button">Save / share result image</button>
+        <button class="btn" id="copyCaption" type="button">Copy caption</button>
+        <a class="btn fb" id="fbShare" href="#" target="_blank" rel="noopener">Share link on Facebook</a>
+        <button class="btn" id="review" type="button">Change my answers</button>
+      </div>
+    </div>
+    <div class="note" id="shareNote" role="status"></div>
+    <div class="list" id="sumList"></div>
+  </section>
+
+  <details class="panel" id="roomPanel">
+    <summary>Play with friends</summary>
+    <div class="pbody">
+      <div id="roomOut">
+        <p>Create a room, share the code, and everyone answers the same questions. The host reveals all answers together.</p>
+        <div class="rowform"><label class="sr" for="rName">Your name</label><input type="text" id="rName" maxlength="24" placeholder="Your name"><button class="btn primary" id="rCreate" type="button">Create room</button></div>
+        <div class="rowform"><label class="sr" for="rCode">Room code</label><input type="text" id="rCode" maxlength="5" placeholder="Room code" autocapitalize="characters" style="text-transform:uppercase"><button class="btn" id="rJoin" type="button">Join room</button></div>
+      </div>
+      <div id="roomIn" hidden>
+        <div class="roomcode">Room <b id="rShowCode"></b><button class="btn" id="rCopy" type="button">Copy invite link</button></div>
+        <p id="rHint">Answer the questions above. The host reveals everyone's answers when ready.</p>
+        <div class="rmembers" id="rMembers"></div>
+        <div class="btnrow"><button class="btn primary" id="rReveal" type="button" hidden>Reveal everyone's answers</button><button class="btn" id="rLeave" type="button">Leave room</button></div>
+        <div id="rResult" hidden></div>
+      </div>
+      <div class="note" id="roomNote" role="status"></div>
+    </div>
+  </details>
+
+  <details class="panel" id="lbPanel">
+    <summary>Leaderboard</summary>
+    <div class="pbody">
+      <div class="tabs" id="lbTabs">
+        <button class="chip" type="button" data-f="best" aria-pressed="true">Longest streak</button>
+        <button class="chip" type="button" data-f="days" aria-pressed="false">Most active</button>
+        <button class="chip" type="button" data-f="rare" aria-pressed="false">Most unusual</button>
+      </div>
+      <ol class="lb" id="lbList"></ol>
+      <form class="mform" id="lbForm" autocomplete="off">
+        <label for="lbName">Name to show on the leaderboard</label>
+        <input type="text" id="lbName" maxlength="24" required placeholder="A nickname is fine">
+        <label class="check"><input type="checkbox" id="lbAgree" required> I agree that my name, streak and scores are shown publicly.</label>
+        <button class="btn primary" type="submit">Join leaderboard</button>
+      </form>
+      <button class="btn" id="lbLeave" type="button" hidden style="justify-self:start">Remove me from the leaderboard</button>
+      <div class="note" id="lbNote" role="status"></div>
+    </div>
+  </details>
+
+  <details class="panel" id="badgePanel">
+    <summary>Your badges</summary>
+    <div class="pbody"><div class="badges" id="badgeGrid"></div></div>
+  </details>
+
+  <details class="panel" id="sugPanel">
+    <summary>Suggest a question</summary>
+    <div class="pbody">
+      <p>Send an idea for a new question. The owner reads suggestions before adding them.</p>
+      <form class="rowform" id="sugForm" autocomplete="off">
+        <label class="sr" for="sugText">Your question</label>
+        <input type="text" id="sugText" maxlength="120" minlength="5" required placeholder="Would you rather … or …?">
+        <button class="btn primary" type="submit">Send</button>
+      </form>
+      <div class="note" id="sugNote" role="status"></div>
+    </div>
+  </details>
+
+  <p class="note" id="footNote"></p>
+</main>
+<div id="toast" role="status" aria-live="polite"></div>
+<canvas id="confetti" aria-hidden="true"></canvas>
+
+<script>
+  // Firebase web config. Leave as null to play without shared features.
+  window.FIREBASE_CONFIG = {
+    apiKey: "AIzaSyAw6llAzdsBe17mXFirGCBScUV5QtbqsEs",
+    authDomain: "would-you-rather-28bf6.firebaseapp.com",
+    projectId: "would-you-rather-28bf6",
+    appId: "1:150030066246:web:6470686e3eb5a9e559a047"
+  };
+</script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const ls = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (_) { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} },
+    del(k) { try { localStorage.removeItem(k); } catch (_) {} }
+  };
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  /* ================= Question packs ================= */
+  const mk = (p, list) => list.map((x, i) => ({ id: p + String(i + 1).padStart(2, '0'), a: x[0], b: x[1] }));
+  const PACKS = {
+    nature: { name: 'My nature', prompt: 'Which is more like you?', stats: 'tallies', qs: [
+      { id: 'q01', a: 'Night owl', b: 'Early bird' },
+      { id: 'q02', a: 'Plan every detail', b: 'Go with the flow' },
+      { id: 'q03', a: 'Reply to messages right away', b: 'Reply when I feel like it' },
+      { id: 'q04', a: 'Big party with friends', b: 'Quiet night at home' },
+      { id: 'q05', a: 'Say exactly what I think', b: 'Keep the peace' },
+      { id: 'q06', a: 'Save money for later', b: 'Spend it on experiences' },
+      { id: 'q07', a: 'Lead the group', b: 'Support from behind' },
+      { id: 'q08', a: 'Decide with my head', b: 'Decide with my heart' },
+      { id: 'q09', a: 'Forgive and forget quickly', b: 'Forgive but never forget' },
+      { id: 'q10', a: 'Lots of friends', b: 'A few close friends' },
+      { id: 'q11', a: 'Try something new on the menu', b: 'Order my favourite again' },
+      { id: 'q12', a: 'Talk it out right away', b: 'Need time alone first' }] },
+    love: { name: 'Love & relationships', prompt: 'Which would you pick?', stats: 'love', qs: mk('l', [
+      ['Say "I love you" often', 'Show love through actions'], ['Surprise gifts', 'Quality time together'],
+      ['Long text conversations', 'Late night calls'], ['Love at first sight', 'Love that grows slowly'],
+      ['Share every password', 'Keep some privacy'], ['Big wedding', 'Small private ceremony']]) },
+    friendship: { name: 'Friendship', prompt: 'Which would you pick?', stats: 'friendship', qs: mk('f', [
+      ['Call a friend when sad', 'Handle it alone first'], ['A friend who is brutally honest', 'A friend who is always kind'],
+      ['Friends just like you', 'Friends very different from you'], ['Plan hangouts weeks ahead', 'Meet up last minute'],
+      ['One best friend', 'A big friend group'], ['Forgive a friend who lied', 'Quietly move on']]) },
+    lifestyle: { name: 'Lifestyle', prompt: 'Which would you pick?', stats: 'lifestyle', qs: mk('y', [
+      ['Live in a big city', 'Live in a quiet village'], ['Work from home', 'Work from an office'],
+      ['Tea', 'Coffee'], ['Beach holiday', 'Mountain trip'],
+      ['Read a book', 'Watch a series'], ['Wake up early and exercise', 'Sleep in and relax']]) },
+    food: { name: 'Food', prompt: 'Which would you pick?', stats: 'food', qs: mk('d', [
+      ['Biryani', 'Khichuri on a rainy day'], ['Fuchka', 'Chotpoti'],
+      ['Very spicy food', 'Mild and sweet food'], ['Home-cooked meal', 'Restaurant meal'],
+      ['Sweet desserts', 'Salty snacks'], ['Mango', 'Lychee']]) },
+    money: { name: 'Money', prompt: 'Which would you pick?', stats: 'money', qs: mk('m', [
+      ['Rich but always busy', 'Average income, lots of free time'], ['Buy the best, once', 'Buy cheap, replace often'],
+      ['Invest for the future', 'Enjoy life now'], ['Lend money to a friend', 'Politely say no'],
+      ['Stable job', 'Risky business of your own'], ['Split every bill equally', 'Take turns paying']]) },
+    funny: { name: 'Funny & weird', prompt: 'Would you rather…', stats: 'funny', qs: mk('u', [
+      ['Fight one horse-sized duck', 'Fight 100 duck-sized horses'], ['Always speak in rhyme', 'Always sing instead of talking'],
+      ['Hiccup every morning', 'Sneeze every time you laugh'], ['Talk to animals', 'Speak every language'],
+      ['A cat that talks', 'A dog that cooks'], ['A month without Wi-Fi', 'A month without a fan or AC']]) },
+    deep: { name: 'Deep questions', prompt: 'Would you rather…', stats: 'deep', qs: mk('p', [
+      ['Know the date you will die', 'Never know'], ['Relive your best day', 'See your future'],
+      ['A truth that hurts', 'A lie that comforts'], ['Be remembered for centuries', 'Be happy and forgotten'],
+      ['Change your past', 'Know your future'], ['Be loved by many', 'Be understood by one']]) }
+  };
+  const DAILY = [
+    ['Never use social media again', 'Never watch a video again'], ['Always be 10 minutes late', 'Always be 20 minutes early'],
+    ['Phone stuck at 5% battery', 'Internet stuck at 2G speed'], ['Speak every language', 'Play every instrument'],
+    ['Live without music', 'Live without movies'], ['Be able to fly', 'Be able to turn invisible'],
+    ['Rain every single day', 'Never see rain again'], ['Read minds', 'See 10 seconds into the future'],
+    ['Free travel for life', 'Free food for life'], ['Lose all your photos', 'Lose all your chat history'],
+    ['Be famous and broke', 'Be rich and unknown'], ['Eat biryani every day', 'Eat fuchka every day'],
+    ['Have a pause button for life', 'Have a rewind button for life'], ['Never be stuck in traffic again', 'Never wait in a queue again'],
+    ['Know every secret', 'Keep every secret'], ['Live 100 years in the past', 'Live 100 years in the future'],
+    ['Always say what you think', 'Never say what you think'], ['Teleport anywhere but only once a day', 'Fly but only at walking speed'],
+    ['Be the funniest person in the room', 'Be the smartest person in the room'], ['Never sleep and never get tired', 'Sleep 12 hours and feel perfect'],
+    ['Have a personal chef', 'Have a personal driver'], ['Give up sweets forever', 'Give up salty food forever'],
+    ['Win a small lottery every year', 'Win one huge lottery at 60'], ['Wake up to a surprise every day', 'Wake up to a perfect routine every day'],
+    ['Live by the sea', 'Live in the mountains'], ['Only whisper', 'Only shout'],
+    ['Be a master of one thing', 'Be good at everything'], ['Work 4 long days a week', 'Work 5 short days a week'],
+    ['Have unlimited data', 'Have unlimited battery'], ['Be able to pause time for 1 minute a day', 'Be able to skip any boring task once a day']
+  ];
+
+  /* ================= State ================= */
+  const SHARE_URL = location.origin + location.pathname.replace(/index\.html$/, '');
+  const H = location.hash || '';
+  let friendCode = (/^#with-([ab-]{12})$/.exec(H) || [])[1] || null;
+  const hashRoom = (/^#room-([A-Za-z0-9]{5})$/.exec(H) || [])[1] || null;
+  const hashPack = (/^#pack-([a-z]+)$/.exec(H) || [])[1] || null;
+
+  let pack = 'nature', QBASE = PACKS.nature.qs, Q = QBASE;
+  let my = {}, synced = {}, shared = null, idx = 0, sum = null;
+  let mode = window.FIREBASE_CONFIG ? 'connecting' : 'local', canWrite = true;
+  let fs = null, FV = null, statsRef = null, unsubStats = null, connTimer = null, myUid = null;
+  let shuffleOn = !!ls.get('wyr-shuffle', false), soundOn = ls.get('wyr-sound', true) !== false;
+  let joined = !!ls.get('wyr-nature-joined-v1', false);
+  let matchesLoaded = false, profileTimer = null, friend = null;
+
+  const keyPicks = p => p === 'nature' ? 'wyr-nature-picks-v1' : `wyr-${p}-picks-v1`;
+  const keySynced = p => p === 'nature' ? 'wyr-nature-synced-v1' : `wyr-${p}-synced-v1`;
+  const isN = () => pack === 'nature';
+  const total = () => QBASE.length;
+
+  function friendPicks() {
+    if (!friendCode) return null;
+    const out = {};
+    PACKS.nature.qs.forEach((q, i) => { const c = friendCode[i]; if (c === 'a' || c === 'b') out[q.id] = c; });
+    return Object.keys(out).length ? out : null;
+  }
+  function challengeUrl() {
+    if (!isN()) return SHARE_URL + '#pack-' + pack;
+    return SHARE_URL + '#with-' + QBASE.map(q => my[q.id] || '-').join('');
+  }
+
+  function applyOrder() {
+    Q = QBASE.slice();
+    if (shuffleOn) for (let i = Q.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [Q[i], Q[j]] = [Q[j], Q[i]]; }
+  }
+  const firstOpen = () => { const i = Q.findIndex(q => !my[q.id]); return i < 0 ? Q.length : i; };
+
+  function setPack(id) {
+    if (!PACKS[id]) id = 'nature';
+    pack = id; ls.set('wyr-pack', id);
+    QBASE = PACKS[id].qs; applyOrder();
+    my = ls.get(keyPicks(id), {}) || {}; synced = ls.get(keySynced(id), {}) || {};
+    shared = null; sum = null; statsRef = null; matchesLoaded = false;
+    idx = firstOpen();
+    $('packSel').value = id;
+    $('prompt').textContent = PACKS[id].prompt;
+    $('challenge').textContent = `A friend challenged you. Answer all ${QBASE.length} to see how alike you are.`;
+    subscribeStats();
+    render(); renderStatus();
+  }
+
+  /* ================= Sound, toast, confetti ================= */
+  let actx = null;
+  function beep(freq, dur = .09, type = 'sine') {
+    if (!soundOn) return;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = type; o.frequency.value = freq; g.gain.value = .05;
+      g.gain.exponentialRampToValueAtTime(.0001, actx.currentTime + dur);
+      o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + dur);
+    } catch (_) {}
+  }
+  let toastT = null;
+  function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 3200); }
+  function confetti() {
+    if (reduce) return;
+    const c = $('confetti'), x = c.getContext('2d'); c.width = innerWidth; c.height = innerHeight;
+    const cols = ['#ff4f6d', '#1aa6b7', '#f2b01e', '#ffffff', '#8b5cff'];
+    const ps = Array.from({ length: 130 }, () => ({ x: Math.random() * c.width, y: -20 - Math.random() * c.height * .4, vx: (Math.random() - .5) * 4, vy: 2 + Math.random() * 4, s: 5 + Math.random() * 6, r: Math.random() * 6, vr: (Math.random() - .5) * .3, c: cols[Math.floor(Math.random() * cols.length)] }));
+    let f = 0;
+    (function tick() {
+      x.clearRect(0, 0, c.width, c.height);
+      for (const p of ps) { p.x += p.vx; p.y += p.vy; p.vy += .05; p.r += p.vr; x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.c; x.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); x.restore(); }
+      if (++f < 170) requestAnimationFrame(tick); else x.clearRect(0, 0, c.width, c.height);
+    })();
+  }
+
+  /* ================= Badges ================= */
+  const BADGES = {
+    first: ['First Vote', 'Answered your first question'],
+    streak10: ['10-Day Streak', 'Played the daily question 10 days in a row'],
+    crowd: ['Crowd Favourite', 'Matched the crowd on 75% or more of a pack'],
+    rare: ['Rare Thinker', 'Chose an answer only 20% of people chose'],
+    perfect: ['Perfect Match', 'Matched a friend or player on every answer'],
+    butterfly: ['Social Butterfly', 'Joined a room with friends']
+  };
+  let badges = ls.get('wyr-badges', {}) || {};
+  function renderBadges() {
+    const g = $('badgeGrid'); g.textContent = '';
+    for (const [id, [n, d]] of Object.entries(BADGES)) {
+      const b = document.createElement('div'); b.className = 'badge' + (badges[id] ? ' on' : '');
+      const t = document.createElement('b'); t.textContent = n; const s = document.createElement('span'); s.textContent = d;
+      b.append(t, s); g.appendChild(b);
+    }
+  }
+  function award(id) {
+    if (badges[id]) return;
+    badges = { ...badges, [id]: Date.now() }; ls.set('wyr-badges', badges);
+    toast('Badge unlocked: ' + BADGES[id][0]); beep(660, .15, 'triangle'); renderBadges();
+  }
+
+  /* ================= Tallies ================= */
+  function tally(qid) {
+    let a = 0, b = 0;
+    if (shared) {
+      a = Math.max(0, shared[qid + '_a'] || 0); b = Math.max(0, shared[qid + '_b'] || 0);
+      if (my[qid] !== synced[qid]) {
+        if (synced[qid] === 'a') a = Math.max(0, a - 1); else if (synced[qid] === 'b') b = Math.max(0, b - 1);
+        if (my[qid] === 'a') a++; else if (my[qid] === 'b') b++;
+      }
+    } else { if (my[qid] === 'a') a++; else if (my[qid] === 'b') b++; }
+    return { a, b, total: a + b };
+  }
+  function players() {
+    const mine = Object.keys(my).length && !Object.keys(synced).length ? 1 : 0;
+    return shared ? Math.max(0, shared.players || 0) + mine : (Object.keys(my).length ? 1 : 0);
+  }
+
+  /* ================= Personality (My nature pack) ================= */
+  const AXES = {
+    social: { lab: ['Introvert', 'Extrovert'], items: [['q04', 'a'], ['q07', 'a'], ['q10', 'a'], ['q03', 'a'], ['q12', 'a']] },
+    plan: { lab: ['Spontaneous', 'Planner'], items: [['q01', 'b'], ['q02', 'a'], ['q06', 'a'], ['q11', 'b']] },
+    logic: { lab: ['Emotional', 'Logical'], items: [['q08', 'a'], ['q05', 'a'], ['q06', 'a']] }
+  };
+  const TYPES = {
+    'Social Planner': 'Outgoing and organised. You bring people together and make sure it actually happens.',
+    'Social Free Spirit': 'Spontaneous and fun. You turn an ordinary day into a story.',
+    'Quiet Planner': 'Calm and reliable. You think ahead so others don’t have to.',
+    'Quiet Free Spirit': 'Easygoing and independent. You follow your own rhythm.'
+  };
+  function personality() {
+    const sc = {};
+    for (const [k, ax] of Object.entries(AXES)) {
+      let n = 0, m = 0;
+      ax.items.forEach(([id, side]) => { if (my[id]) { n++; if (my[id] === side) m++; } });
+      sc[k] = n ? Math.round(100 * m / n) : null;
+    }
+    const name = ((sc.social ?? 0) >= 50 ? 'Social' : 'Quiet') + ' ' + ((sc.plan ?? 0) >= 50 ? 'Planner' : 'Free Spirit');
+    const traits = Object.entries(AXES).filter(([k]) => sc[k] != null).map(([k, ax]) => {
+      const hi = sc[k] >= 50; return { label: ax.lab[hi ? 1 : 0], pct: hi ? sc[k] : 100 - sc[k] };
+    }).sort((a, b) => b.pct - a.pct);
+    const strongest = traits[0] ? ` Your strongest trait is ${traits[0].label.toLowerCase()} (${traits[0].pct}%).` : '';
+    return { name: 'The ' + name, desc: TYPES[name] + strongest, traits };
+  }
+
+  /* ================= Render: questions ================= */
+  function renderProgress() {
+    const p = $('progress'); p.textContent = '';
+    Q.forEach((q, i) => { const s = document.createElement('span'); if (my[q.id]) s.className = 'done-' + my[q.id]; if (i === idx) s.classList.add('now'); p.appendChild(s); });
+  }
+  function reactionFor(t, pick) {
+    if (t.total <= 1) return 'You are the first to answer this one.';
+    const share = Math.round(100 * t[pick] / t.total);
+    if (share >= 75) return `Most people are like you here. ${share}% match you.`;
+    if (share >= 50) return `You match the majority, but it's close.`;
+    if (share >= 25) return `You're less common here. ${share}% match you.`;
+    return `Rare. Only ${share}% of people are like you here.`;
+  }
+  function render() {
+    renderProgress();
+    const done = idx >= Q.length;
+    $('game').hidden = done; $('summary').hidden = !done;
+    $('challenge').hidden = !(isN() && friend && !done);
+    if (done) return renderSummary();
+    const q = Q[idx], pick = my[q.id];
+    $('qnum').textContent = `Question ${idx + 1} of ${Q.length}`;
+    $('labelA').textContent = q.a; $('labelB').textContent = q.b;
+    $('arena').classList.toggle('voted', !!pick);
+    $('optA').classList.toggle('picked', pick === 'a'); $('optB').classList.toggle('picked', pick === 'b');
+    $('optA').setAttribute('aria-pressed', pick === 'a'); $('optB').setAttribute('aria-pressed', pick === 'b');
+    if (pick) {
+      const t = tally(q.id), pa = t.total ? Math.round(100 * t.a / t.total) : 0, pb = t.total ? 100 - pa : 0;
+      $('pctA').textContent = pa + '%'; $('pctB').textContent = pb + '%';
+      $('countA').textContent = t.a + (t.a === 1 ? ' vote' : ' votes'); $('countB').textContent = t.b + (t.b === 1 ? ' vote' : ' votes');
+      $('fillA').style.height = pa + '%'; $('fillB').style.height = pb + '%';
+      $('reaction').textContent = reactionFor(t, pick) + ' Tap the other side to switch.';
+    } else {
+      $('fillA').style.height = '0'; $('fillB').style.height = '0';
+      $('reaction').textContent = 'Pick one, or skip this one.';
+    }
+    $('prev').disabled = idx === 0;
+    $('undo').disabled = !Object.keys(my).length;
+    $('next').disabled = !pick;
+    $('skip').disabled = !!pick;
+    $('next').textContent = idx === Q.length - 1 ? 'See my results →' : 'Next →';
+  }
+
+  /* ================= Render: summary ================= */
+  function renderSummary() {
+    let withCrowd = 0, counted = 0, rareHit = false;
+    const rows = [], list = $('sumList'); list.textContent = '';
+    const rareSet = new Set(ls.get('wyr-rare', []) || []);
+    for (const q of QBASE) {
+      const pick = my[q.id]; if (!pick) continue;
+      const t = tally(q.id);
+      const row = document.createElement('div'); row.className = 'row';
+      const what = document.createElement('div'); what.className = 'what';
+      const b = document.createElement('b'); b.textContent = pick === 'a' ? q.a : q.b;
+      const s = document.createElement('span'); s.textContent = 'rather than ' + (pick === 'a' ? q.b : q.a).toLowerCase();
+      what.append(b, s);
+      const tag = document.createElement('span'); tag.className = 'tag';
+      let share = null;
+      if (t.total <= 1) { tag.classList.add('solo'); tag.textContent = 'first vote'; }
+      else {
+        counted++; share = Math.round(100 * t[pick] / t.total);
+        if (share >= 50) { withCrowd++; tag.classList.add('with'); } else tag.classList.add('against');
+        tag.textContent = share + '% match';
+        if (share <= 20 && t.total >= 5) { rareHit = true; rareSet.add(pack + ':' + q.id); }
+      }
+      row.append(what, tag); list.appendChild(row);
+      rows.push({ text: pick === 'a' ? q.a : q.b, share });
+    }
+    if (rareHit) { ls.set('wyr-rare', [...rareSet]); award('rare'); pushLeader(); }
+    if (counted) {
+      $('sumScore').textContent = ''; $('sumScore').append(String(withCrowd), Object.assign(document.createElement('small'), { textContent: ' / ' + counted }));
+      const r = withCrowd / counted;
+      $('sumTitle').textContent = r >= .75 ? "You're like most people." : r >= .4 ? 'Part crowd, part one of a kind.' : 'You are one of a kind.';
+      $('sumText').textContent = `You matched most people on ${withCrowd} of ${counted} questions that others have answered. ${players()} people have played this pack.`;
+      if (r >= .75 && counted >= 5) award('crowd');
+    } else {
+      $('sumScore').textContent = ''; $('sumTitle').textContent = "You're the first player here.";
+      $('sumText').textContent = 'Nobody else has answered yet. Send the link to a friend and come back to see how you compare.';
+    }
+    const n = isN();
+    $('ptype').hidden = !n; $('traits').hidden = !n;
+    $('friendRes').hidden = true;
+    let typeName = PACKS[pack].name, traits = [];
+    if (n) {
+      const pt = personality(); typeName = pt.name; traits = pt.traits;
+      $('ptypeName').textContent = pt.name; $('ptypeDesc').textContent = pt.desc;
+      const tr = $('traits'); tr.textContent = '';
+      for (const t of traits) {
+        const r = document.createElement('div'); r.className = 'trait';
+        const l = document.createElement('span'); l.textContent = t.label;
+        const bar = document.createElement('div'); bar.className = 'bar'; const i = document.createElement('i'); i.style.width = t.pct + '%'; bar.appendChild(i);
+        const v = document.createElement('span'); v.className = 'v'; v.textContent = t.pct + '%';
+        r.append(l, bar, v); tr.appendChild(r);
+      }
+      const fp = friendPicks();
+      if (fp) {
+        let same = 0, both = 0;
+        for (const q of QBASE) if (fp[q.id] && my[q.id]) { both++; if (fp[q.id] === my[q.id]) same++; }
+        if (both) {
+          const fr = $('friendRes'); fr.textContent = '';
+          const big = document.createElement('strong'); big.textContent = `You and your friend are ${Math.round(100 * same / both)}% alike`;
+          const sm = document.createElement('span'); sm.textContent = `Same answer on ${same} of ${both} questions. Send them your own link to see who matches more people.`;
+          fr.append(big, sm); fr.hidden = false;
+          if (both >= 6 && same === both) award('perfect');
+        }
+      }
+    }
+    sum = { withCrowd, counted, title: $('sumTitle').textContent, rows, type: typeName, traits };
+    $('fbShare').href = 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(challengeUrl());
+    drawCard(); showMatchUI();
+  }
+  function caption() {
+    if (isN()) return sum && sum.counted
+      ? `I'm ${sum.type}, and my nature matched most people on ${sum.withCrowd}/${sum.counted} questions. How alike are we? Take the test: ${challengeUrl()}`
+      : `I'm ${sum ? sum.type : 'one of a kind'}. How alike are we? Take the test: ${challengeUrl()}`;
+    return sum && sum.counted
+      ? `I matched most people on ${sum.withCrowd}/${sum.counted} in "${PACKS[pack].name}" on Would You Rather Arena. Can you beat me? ${challengeUrl()}`
+      : `I just played "${PACKS[pack].name}" on Would You Rather Arena. Pick your side: ${challengeUrl()}`;
+  }
+
+  /* ================= Result card ================= */
+  function fitText(x, text, maxW) { if (x.measureText(text).width <= maxW) return text; let t = text; while (t.length > 1 && x.measureText(t + '…').width > maxW) t = t.slice(0, -1); return t + '…'; }
+  function wrap(x, text, left, top, maxW, lh, maxLines) {
+    const words = text.split(' '); let line = '', y = top, n = 0;
+    for (const w of words) { const test = line ? line + ' ' + w : w; if (x.measureText(test).width > maxW && line) { x.fillText(line, left, y); y += lh; line = w; if (++n >= maxLines - 1) break; } else line = test; }
+    x.fillText(fitText(x, line, maxW), left, y); return y;
+  }
+  function drawCard() {
+    if (!sum) return;
+    const x = $('card').getContext('2d'), S = 1080, D = '"Bricolage Grotesque", sans-serif', B = '"DM Sans", sans-serif';
+    x.fillStyle = '#ff4f6d'; x.fillRect(0, 0, S, S);
+    x.fillStyle = '#1aa6b7'; x.beginPath(); x.moveTo(S, 0); x.lineTo(S, S); x.lineTo(0, S); x.closePath(); x.fill();
+    x.fillStyle = '#171826'; x.beginPath(); if (x.roundRect) x.roundRect(60, 60, S - 120, S - 120, 48); else x.rect(60, 60, S - 120, S - 120); x.fill();
+    x.textBaseline = 'alphabetic'; x.font = `800 46px ${D}`;
+    x.fillStyle = '#ff4f6d'; x.fillText('WOULD YOU RATHER', 130, 180);
+    x.fillStyle = '#2cc4d6'; x.fillText('ARENA', 130 + x.measureText('WOULD YOU RATHER ').width, 180);
+    let y;
+    if (sum.counted) {
+      x.fillStyle = '#ffffff'; x.font = `800 280px ${D}`; const big = String(sum.withCrowd); x.fillText(big, 120, 450);
+      const w = x.measureText(big).width; x.fillStyle = '#7f8199'; x.font = `800 120px ${D}`; x.fillText('/' + sum.counted, 140 + w, 450);
+      x.fillStyle = '#c9cbe0'; x.font = `500 36px ${B}`; x.fillText('times I matched most people', 132, 512); y = 600;
+    } else { x.fillStyle = '#ffffff'; x.font = `800 120px ${D}`; x.fillText('First player!', 125, 380); y = 470; }
+    x.fillStyle = '#ffffff'; x.font = `800 58px ${D}`; y = wrap(x, sum.title, 130, y, 820, 64, 2) + 60;
+    x.fillStyle = '#2cc4d6'; x.font = `800 42px ${D}`; x.fillText(fitText(x, sum.type, 820), 130, y); y += 70;
+    if (isN() && sum.traits.length) {
+      x.fillStyle = '#7f8199'; x.font = `700 26px ${B}`; x.fillText('MY TRAITS', 130, y); y += 56;
+      for (const t of sum.traits.slice(0, 3)) {
+        x.fillStyle = '#ffffff'; x.font = `500 32px ${B}`; x.fillText(t.label, 130, y);
+        x.fillStyle = '#2a2c3d'; x.fillRect(400, y - 24, 440, 22);
+        x.fillStyle = '#2cc4d6'; x.fillRect(400, y - 24, 440 * t.pct / 100, 22);
+        x.fillStyle = '#ffffff'; x.font = `700 28px ${B}`; const tx = t.pct + '%'; x.fillText(tx, S - 130 - x.measureText(tx).width, y); y += 56;
+      }
+    } else {
+      const bold = sum.rows.slice().sort((a, b) => (a.share ?? 101) - (b.share ?? 101)).slice(0, 3);
+      x.fillStyle = '#7f8199'; x.font = `700 26px ${B}`; x.fillText("WHERE I'M DIFFERENT", 130, y); y += 56;
+      for (const r of bold) {
+        const tag = r.share == null ? 'first' : r.share + '%'; x.font = `700 28px ${B}`; const tw = x.measureText(tag).width;
+        x.fillStyle = r.share != null && r.share < 50 ? '#ff4f6d' : '#2cc4d6'; x.fillText(tag, S - 130 - tw, y);
+        x.font = `500 34px ${B}`; x.fillStyle = '#ffffff'; x.fillText(fitText(x, r.text, 820 - tw - 30), 130, y); y += 56;
+      }
+    }
+    x.fillStyle = '#ffd34d'; x.font = `800 40px ${D}`; x.fillText('How alike are we? Take the test', 130, 960);
+  }
+
+  function renderStatus() {
+    $('dot').classList.toggle('live', mode === 'live');
+    const n = players();
+    $('statusText').textContent = mode === 'live' ? `Live · ${n} ${n === 1 ? 'player' : 'players'}` : mode === 'connecting' ? 'Connecting to live results…' : 'Playing on this device only';
+    $('footNote').textContent = mode === 'live' && !canWrite ? "You can see everyone's results, but your answers could not be saved." : mode === 'local' ? 'Live results are off, so shared features need a connection.' : '';
+  }
+
+  /* ================= Actions ================= */
+  function vote(side) {
+    if (idx >= Q.length) return;
+    const q = Q[idx]; if (my[q.id] === side) return;
+    my = { ...my, [q.id]: side }; ls.set(keyPicks(pack), my);
+    beep(side === 'a' ? 520 : 440); award('first');
+    render(); renderStatus(); saveShared(); afterPicksChanged();
+  }
+  function afterPicksChanged() {
+    if (joined && isN()) { clearTimeout(profileTimer); profileTimer = setTimeout(updateProfilePicks, 800); }
+    syncRoomPicks();
+  }
+  function go(d) {
+    const next = Math.min(Q.length, Math.max(0, idx + d));
+    if (next >= Q.length && !Object.keys(my).length) { toast('Answer at least one question first.'); return; }
+    const wasDone = idx >= Q.length; idx = next; render();
+    if (!wasDone && idx >= Q.length) { confetti(); beep(784, .2, 'triangle'); }
+  }
+  function undo() {
+    let i = idx;
+    if (i >= Q.length || !my[Q[i].id]) { const j = Q.slice(0, Math.min(i, Q.length)).map((q, k) => my[q.id] ? k : -1).filter(k => k >= 0).pop(); if (j === undefined) return; i = j; }
+    const m = { ...my }; delete m[Q[i].id]; my = m; ls.set(keyPicks(pack), my); idx = i;
+    render(); renderStatus(); saveShared(); afterPicksChanged();
+  }
+  $('optA').addEventListener('click', () => vote('a'));
+  $('optB').addEventListener('click', () => vote('b'));
+  $('prev').addEventListener('click', () => go(-1));
+  $('next').addEventListener('click', () => go(1));
+  $('skip').addEventListener('click', () => go(1));
+  $('undo').addEventListener('click', undo);
+  $('review').addEventListener('click', () => { idx = 0; render(); window.scrollTo({ top: 0 }); });
+  $('packSel').addEventListener('change', e => setPack(e.target.value));
+  $('shufBtn').addEventListener('click', () => {
+    shuffleOn = !shuffleOn; ls.set('wyr-shuffle', shuffleOn); applyOrder(); idx = firstOpen();
+    $('shufBtn').textContent = 'Shuffle: ' + (shuffleOn ? 'on' : 'off'); $('shufBtn').setAttribute('aria-pressed', shuffleOn); render();
+  });
+  $('sndBtn').addEventListener('click', () => {
+    soundOn = !soundOn; ls.set('wyr-sound', soundOn);
+    $('sndBtn').textContent = 'Sound: ' + (soundOn ? 'on' : 'off'); $('sndBtn').setAttribute('aria-pressed', soundOn); beep(600);
+  });
+  $('copyCaption').addEventListener('click', async () => {
+    const text = caption();
+    try { await navigator.clipboard.writeText(text); $('shareNote').textContent = 'Caption copied. Paste it into your Facebook post.'; } catch (_) { $('shareNote').textContent = text; }
+  });
+  $('saveCard').addEventListener('click', async () => {
+    const blob = await new Promise(r => $('card').toBlob(r, 'image/png')); if (!blob) return;
+    const file = new File([blob], 'would-you-rather-result.png', { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file], text: caption() }); $('shareNote').textContent = 'Shared.'; return; } catch (e) { if (e && e.name === 'AbortError') return; }
+    }
+    const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = file.name;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
+    $('shareNote').textContent = 'Image saved. Add it to your Facebook post with the caption.';
+  });
+  document.addEventListener('keydown', e => {
+    if (e.target.closest && e.target.closest('input, textarea, select')) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const k = e.key.toLowerCase();
+    if (k === 'a') vote('a'); else if (k === 'b') vote('b');
+    else if (k === 'arrowright' || k === 'enter') { if (idx < Q.length && my[Q[idx].id]) go(1); }
+    else if (k === 'arrowleft') go(-1);
+  });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawCard);
+
+  /* ================= Daily question + streak ================= */
+  const dayStr = (off = 0) => new Date(Date.now() + off * 864e5).toISOString().slice(0, 10);
+  let daily = ls.get('wyr-daily', null) || { votes: {}, sent: {}, streak: 0, best: 0, last: '', days: 0 };
+  let dailyShared = null, unsubDaily = null;
+  const dayIndex = d => Math.floor(Date.parse(d + 'T00:00:00Z') / 864e5) % DAILY.length;
+  const currentStreak = () => (daily.last === dayStr() || daily.last === dayStr(-1)) ? daily.streak : 0;
+  function renderDaily() {
+    const t = dayStr(), q = DAILY[dayIndex(t)], pick = daily.votes[t];
+    $('dLabelA').textContent = q[0]; $('dLabelB').textContent = q[1];
+    $('dA').disabled = $('dB').disabled = !!pick;
+    $('daily').classList.toggle('voted', !!pick);
+    $('dA').classList.toggle('picked', pick === 'a'); $('dB').classList.toggle('picked', pick === 'b');
+    const s = currentStreak();
+    $('dStreak').textContent = s ? `${s}-day streak` : 'Start your streak';
+    if (pick) {
+      let a = Math.max(0, (dailyShared && dailyShared.a) || 0), b = Math.max(0, (dailyShared && dailyShared.b) || 0);
+      if (!daily.sent[t]) { if (pick === 'a') a++; else b++; }
+      const tot = a + b, pa = tot ? Math.round(100 * a / tot) : 0;
+      $('dPctA').textContent = pa + '%'; $('dPctB').textContent = (tot ? 100 - pa : 0) + '%';
+      $('dFillA').style.height = pa + '%'; $('dFillB').style.height = (tot ? 100 - pa : 0) + '%';
+      $('dNote').textContent = `${tot} ${tot === 1 ? 'person has' : 'people have'} answered today. Come back tomorrow for a new question.`;
+    } else $('dNote').textContent = 'A new question every day. Answer it to grow your streak.';
+  }
+  function dailyVote(side) {
+    const t = dayStr(); if (daily.votes[t]) return;
+    daily.votes[t] = side;
+    daily.streak = daily.last === dayStr(-1) ? daily.streak + 1 : 1;
+    daily.best = Math.max(daily.best, daily.streak); daily.last = t; daily.days++;
+    for (const k of Object.keys(daily.votes).sort().slice(0, -14)) { delete daily.votes[k]; delete daily.sent[k]; }
+    ls.set('wyr-daily', daily); beep(560); award('first'); if (daily.streak >= 10) award('streak10');
+    renderDaily(); sendDaily(); pushLeader();
+  }
+  async function sendDaily() {
+    const t = dayStr(), pick = daily.votes[t];
+    if (!fs || !pick || daily.sent[t]) return;
+    try { await fs.collection('daily').doc(t).set({ [pick]: FV.increment(1) }, { merge: true }); daily.sent[t] = true; ls.set('wyr-daily', daily); renderDaily(); } catch (_) {}
+  }
+  function subscribeDaily() {
+    if (!fs) return; if (unsubDaily) unsubDaily();
+    unsubDaily = fs.collection('daily').doc(dayStr()).onSnapshot(s => { dailyShared = s.exists ? s.data() : {}; renderDaily(); }, () => {});
+    sendDaily();
+  }
+  $('dA').addEventListener('click', () => dailyVote('a'));
+  $('dB').addEventListener('click', () => dailyVote('b'));
+
+  /* ================= Firebase ================= */
+  function loadScript(src) { return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
+  async function ensureAuth() {
+    const a = firebase.auth();
+    if (a.currentUser) { myUid = a.currentUser.uid; return a.currentUser; }
+    const u = (await a.signInAnonymously()).user; myUid = u.uid; return u;
+  }
+  let writing = false, pending = false;
+  async function saveShared() {
+    if (!statsRef || !canWrite) return;
+    if (writing) { pending = true; return; }
+    writing = true;
+    const target = { ...my }, delta = {}, hadSynced = Object.keys(synced).length, hasTarget = Object.keys(target).length;
+    if (!hadSynced && hasTarget) delta.players = FV.increment(1);
+    if (hadSynced && !hasTarget) delta.players = FV.increment(-1);
+    for (const q of QBASE) {
+      const was = synced[q.id], now = target[q.id]; if (was === now) continue;
+      if (was) delta[q.id + '_' + was] = FV.increment(-1);
+      if (now) delta[q.id + '_' + now] = FV.increment(1);
+    }
+    const ref = statsRef, p = pack;
+    try {
+      if (Object.keys(delta).length) await ref.set(delta, { merge: true });
+      ls.set(keySynced(p), target); if (p === pack) synced = target;
+    } catch (_) { canWrite = false; renderStatus(); }
+    writing = false;
+    if (pending) { pending = false; saveShared(); }
+  }
+  function subscribeStats() {
+    if (!fs) return;
+    if (unsubStats) { unsubStats(); unsubStats = null; }
+    statsRef = fs.collection('stats').doc(PACKS[pack].stats);
+    unsubStats = statsRef.onSnapshot(snap => {
+      clearTimeout(connTimer); shared = snap.exists ? snap.data() : {}; mode = 'live'; render(); renderStatus();
+    }, () => { clearTimeout(connTimer); mode = 'local'; renderStatus(); });
+    saveShared();
+  }
+
+  /* ---- Best match (optional) ---- */
+  function setJoined(v) { joined = v; v ? ls.set('wyr-nature-joined-v1', true) : ls.del('wyr-nature-joined-v1'); }
+  function showMatchUI() {
+    const show = !!fs && isN(); $('matchbox').hidden = !show; if (!show) return;
+    $('matchForm').hidden = joined; $('matchResults').hidden = !joined;
+    if (joined && !matchesLoaded) loadMatches();
+  }
+  async function updateProfilePicks() {
+    if (!fs || !joined || !isN()) return;
+    try { const u = await ensureAuth(); await fs.collection('profiles').doc(u.uid).update({ picks: { ...my }, updatedAt: FV.serverTimestamp() }); matchesLoaded = false; if (idx >= Q.length) showMatchUI(); } catch (_) {}
+  }
+  function renderMatches(list) {
+    const box = $('matchList'); box.textContent = '';
+    list.forEach((m, i) => {
+      const c = document.createElement('div'); c.className = 'mcard';
+      const rank = document.createElement('div'); rank.className = 'rank'; rank.textContent = i === 0 ? 'Best match' : '#' + (i + 1) + ' match';
+      const score = document.createElement('div'); score.className = 'mscore'; score.textContent = m.same + ' ';
+      score.appendChild(Object.assign(document.createElement('small'), { textContent: '/ ' + total() + ' same answers' }));
+      const name = document.createElement('div'); name.className = 'mname'; name.textContent = m.name;
+      const contact = document.createElement('div'); contact.className = 'mcontact';
+      if (/^https:\/\//i.test(m.contact)) { const a = document.createElement('a'); a.href = m.contact; a.target = '_blank'; a.rel = 'noopener noreferrer nofollow'; a.textContent = m.contact; contact.appendChild(a); } else contact.textContent = m.contact;
+      const both = document.createElement('div'); both.className = 'mboth'; both.textContent = m.both.length ? 'You both: ' + m.both.slice(0, 3).join(' · ') : '';
+      c.append(rank, score, name, contact, both); box.appendChild(c);
+    });
+  }
+  async function loadMatches() {
+    matchesLoaded = true; $('matchNote').textContent = 'Finding your matches…';
+    try {
+      const u = await ensureAuth();
+      const snap = await fs.collection('profiles').orderBy('updatedAt', 'desc').limit(500).get();
+      const list = [];
+      snap.forEach(d => {
+        if (d.id === u.uid) return; const v = d.data(); if (!v || typeof v.picks !== 'object' || !v.picks) return;
+        let same = 0; const both = [];
+        for (const q of QBASE) if (my[q.id] && v.picks[q.id] === my[q.id]) { same++; both.push(my[q.id] === 'a' ? q.a : q.b); }
+        list.push({ name: String(v.name || 'Someone').slice(0, 40), contact: String(v.contact || '').slice(0, 80), same, both });
+      });
+      list.sort((a, b) => b.same - a.same); renderMatches(list.slice(0, 3));
+      if (list[0] && list[0].same === total()) award('perfect');
+      $('matchNote').textContent = list.length ? '' : "You're the first to join. Check back later to see your matches.";
+    } catch (e) {
+      matchesLoaded = false;
+      if (e && e.code === 'permission-denied') { setJoined(false); showMatchUI(); $('matchNote').textContent = 'Add your details to see your matches.'; }
+      else $('matchNote').textContent = "Couldn't load matches. Tap Refresh to try again.";
+    }
+  }
+  $('matchForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const name = $('mName').value.trim(), contact = $('mContact').value.trim();
+    if (!name || !contact) { $('matchNote').textContent = 'Add your name and a way to reach you.'; return; }
+    if (!$('mAgree').checked) { $('matchNote').textContent = 'Tick the box to agree before joining.'; return; }
+    $('mSubmit').disabled = true; $('matchNote').textContent = 'Saving…';
+    try {
+      const u = await ensureAuth();
+      await fs.collection('profiles').doc(u.uid).set({ name, contact, picks: { ...my }, updatedAt: FV.serverTimestamp() });
+      setJoined(true); matchesLoaded = false; $('matchNote').textContent = ''; showMatchUI();
+    } catch (err) {
+      console.error('Best match save failed', err); const code = (err && err.code) || '';
+      const why = { 'auth/operation-not-allowed': 'Anonymous sign-in is turned off in Firebase.', 'auth/admin-restricted-operation': 'Anonymous sign-in is turned off in Firebase.', 'auth/unauthorized-domain': 'This website is not in Firebase Authorized domains.', 'permission-denied': 'Firestore rules are blocking the save.', 'auth/network-request-failed': 'Network problem. Check your connection.' }[code] || 'Please try again.';
+      $('matchNote').textContent = `Couldn't save your details. ${why}${code ? ' (' + code + ')' : ''}`;
+    }
+    $('mSubmit').disabled = false;
+  });
+  $('mRefresh').addEventListener('click', () => { matchesLoaded = false; showMatchUI(); });
+  $('mRemove').addEventListener('click', async () => {
+    $('mRemove').disabled = true;
+    try { const u = await ensureAuth(); await fs.collection('profiles').doc(u.uid).delete(); setJoined(false); $('matchList').textContent = ''; showMatchUI(); $('matchNote').textContent = 'Your details were removed.'; }
+    catch (_) { $('matchNote').textContent = "Couldn't remove your details. Try again."; }
+    $('mRemove').disabled = false;
+  });
+
+  /* ================= Leaderboard ================= */
+  let lbField = 'best';
+  const lbMe = () => ls.get('wyr-lb', null);
+  async function pushLeader() {
+    const lb = lbMe(); if (!lb || !lb.name || !fs) return;
+    try {
+      const u = await ensureAuth();
+      await fs.collection('leaders').doc(u.uid).set({ name: lb.name, streak: currentStreak(), best: daily.best, days: daily.days, rare: (ls.get('wyr-rare', []) || []).length, updatedAt: FV.serverTimestamp() });
+    } catch (_) {}
+  }
+  async function loadLeaders() {
+    const ol = $('lbList'); ol.textContent = '';
+    if (!fs) { $('lbNote').textContent = 'The leaderboard needs a connection.'; return; }
+    $('lbNote').textContent = 'Loading…';
+    try {
+      const snap = await fs.collection('leaders').orderBy(lbField, 'desc').limit(10).get();
+      let i = 0; const unit = { best: 'days', days: 'days', rare: 'picks' }[lbField];
+      snap.forEach(d => {
+        const v = d.data(); if (!v[lbField]) return; i++;
+        const li = document.createElement('li');
+        const r = document.createElement('b'); r.textContent = i; const n = document.createElement('span'); n.textContent = String(v.name || 'Player').slice(0, 24);
+        const s = document.createElement('span'); s.textContent = v[lbField] + ' ' + unit; li.append(r, n, s); ol.appendChild(li);
+      });
+      $('lbNote').textContent = i ? '' : 'Nobody is on this list yet. Join and be the first.';
+    } catch (_) { $('lbNote').textContent = "Couldn't load the leaderboard."; }
+  }
+  function renderLbForm() { const me = lbMe(); $('lbForm').hidden = !!me; $('lbLeave').hidden = !me; }
+  $('lbTabs').addEventListener('click', e => {
+    const b = e.target.closest('button[data-f]'); if (!b) return; lbField = b.dataset.f;
+    $('lbTabs').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); loadLeaders();
+  });
+  $('lbPanel').addEventListener('toggle', () => { if ($('lbPanel').open) { renderLbForm(); loadLeaders(); } });
+  $('lbForm').addEventListener('submit', async e => {
+    e.preventDefault(); const name = $('lbName').value.trim().slice(0, 24); if (!name || !fs) { $('lbNote').textContent = fs ? 'Add a name.' : 'The leaderboard needs a connection.'; return; }
+    ls.set('wyr-lb', { name }); renderLbForm(); await pushLeader(); loadLeaders();
+  });
+  $('lbLeave').addEventListener('click', async () => {
+    try { const u = await ensureAuth(); await fs.collection('leaders').doc(u.uid).delete(); } catch (_) {}
+    ls.del('wyr-lb'); renderLbForm(); loadLeaders();
+  });
+
+  /* ================= Rooms ================= */
+  let room = ls.get('wyr-room', null), roomData = null, members = [], roomUnsubs = [], roomTimer = null;
+  const roomNote = t => { $('roomNote').textContent = t; };
+  function genCode() { const c = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s = ''; for (let i = 0; i < 5; i++) s += c[Math.floor(Math.random() * c.length)]; return s; }
+  function stopRoom() { roomUnsubs.forEach(f => f()); roomUnsubs = []; }
+  function listenRoom() {
+    stopRoom(); const r = fs.collection('rooms').doc(room.code);
+    roomUnsubs.push(r.onSnapshot(s => { roomData = s.exists ? s.data() : null; renderRoom(); }, () => {}));
+    roomUnsubs.push(r.collection('members').onSnapshot(s => { members = []; s.forEach(d => members.push({ id: d.id, ...d.data() })); renderRoom(); }, () => {}));
+  }
+  async function enterRoom(code, name) {
+    const u = await ensureAuth();
+    await fs.collection('rooms').doc(code).collection('members').doc(u.uid).set({ name, picks: { ...my }, updatedAt: FV.serverTimestamp() });
+    room = { code, name, pack }; ls.set('wyr-room', room); award('butterfly'); listenRoom(); renderRoom();
+  }
+  async function createRoom() {
+    const name = $('rName').value.trim().slice(0, 24); if (!name) { roomNote('Add your name first.'); return; }
+    if (!fs) { roomNote('Rooms need a connection.'); return; }
+    roomNote('Creating room…');
+    try {
+      const u = await ensureAuth();
+      for (let t = 0; t < 4; t++) {
+        const code = genCode();
+        try { await fs.collection('rooms').doc(code).set({ host: u.uid, pack, revealed: false, createdAt: FV.serverTimestamp() }); await enterRoom(code, name); roomNote(''); return; }
+        catch (e) { if (!e || e.code !== 'permission-denied') throw e; }
+      }
+      roomNote("Couldn't create a room. Try again.");
+    } catch (e) { console.error(e); roomNote("Couldn't create a room. " + ((e && e.code) || '')); }
+  }
+  async function joinRoom() {
+    const code = $('rCode').value.trim().toUpperCase(), name = $('rName').value.trim().slice(0, 24);
+    if (!/^[A-Z0-9]{5}$/.test(code)) { roomNote('Enter the 5-character room code.'); return; }
+    if (!name) { roomNote('Add your name first.'); return; }
+    if (!fs) { roomNote('Rooms need a connection.'); return; }
+    roomNote('Joining…');
+    try {
+      await ensureAuth();
+      const snap = await fs.collection('rooms').doc(code).get();
+      if (!snap.exists) { roomNote('Room not found. Check the code.'); return; }
+      const rp = snap.data().pack; if (PACKS[rp] && rp !== pack) setPack(rp);
+      await enterRoom(code, name); roomNote('');
+    } catch (e) { console.error(e); roomNote("Couldn't join the room. " + ((e && e.code) || '')); }
+  }
+  function syncRoomPicks() {
+    if (!room || !fs) return; clearTimeout(roomTimer);
+    roomTimer = setTimeout(async () => {
+      try { const u = await ensureAuth(); await fs.collection('rooms').doc(room.code).collection('members').doc(u.uid).set({ name: room.name, picks: { ...my }, updatedAt: FV.serverTimestamp() }); } catch (_) {}
+    }, 600);
+  }
+  function renderRoom() {
+    $('roomOut').hidden = !!room; $('roomIn').hidden = !room; if (!room) return;
+    $('rShowCode').textContent = room.code;
+    const rp = (roomData && PACKS[roomData.pack]) ? PACKS[roomData.pack] : PACKS[pack], n = rp.qs.length;
+    $('rHint').textContent = `Everyone answers the "${rp.name}" questions above. The host reveals all answers together.`;
+    const box = $('rMembers'); box.textContent = '';
+    members.slice().sort((a, b) => String(a.name).localeCompare(String(b.name))).forEach(m => {
+      const r = document.createElement('div'); r.className = 'rm';
+      const a = document.createElement('span'); a.textContent = String(m.name || 'Player').slice(0, 24) + (m.id === myUid ? ' (you)' : '') + (roomData && roomData.host === m.id ? ' · host' : '');
+      const b = document.createElement('span'); b.textContent = Object.keys(m.picks || {}).length + '/' + n + ' answered';
+      r.append(a, b); box.appendChild(r);
+    });
+    const isHost = roomData && myUid && roomData.host === myUid, revealed = !!(roomData && roomData.revealed);
+    $('rReveal').hidden = !(isHost && !revealed);
+    $('rResult').hidden = !revealed; if (revealed) renderReveal(rp);
+  }
+  function renderReveal(rp) {
+    const box = $('rResult'); box.textContent = '';
+    const ms = members.slice().sort((a, b) => String(a.name).localeCompare(String(b.name)));
+    const mine = (ms.find(m => m.id === myUid) || {}).picks || my;
+    const wrapEl = document.createElement('div'); wrapEl.className = 'tablewrap';
+    const t = document.createElement('table'), hr = t.createTHead().insertRow();
+    const th0 = document.createElement('th'); th0.textContent = 'Question'; hr.appendChild(th0);
+    ms.forEach(m => { const th = document.createElement('th'); th.textContent = String(m.name || '?').slice(0, 10); hr.appendChild(th); });
+    const tb = t.createTBody();
+    rp.qs.forEach(q => {
+      const r = tb.insertRow(); const c0 = r.insertCell(); c0.textContent = q.a + ' / ' + q.b;
+      ms.forEach(m => { const c = r.insertCell(), p = (m.picks || {})[q.id]; if (p) { const s = document.createElement('span'); s.className = 'ab ' + p; s.textContent = p.toUpperCase(); c.appendChild(s); } else c.textContent = '–'; });
+    });
+    wrapEl.appendChild(t); box.appendChild(wrapEl);
+    const al = document.createElement('div'); al.className = 'alike';
+    const h = document.createElement('b'); h.textContent = 'Who thinks like you'; al.appendChild(h);
+    const rank = ms.filter(m => m.id !== myUid).map(m => { let same = 0, both = 0; rp.qs.forEach(q => { if (mine[q.id] && (m.picks || {})[q.id]) { both++; if (mine[q.id] === m.picks[q.id]) same++; } }); return { name: m.name, pct: both ? Math.round(100 * same / both) : 0, both }; }).sort((a, b) => b.pct - a.pct);
+    if (!rank.length) { const p = document.createElement('span'); p.textContent = 'Nobody else is here yet.'; al.appendChild(p); }
+    rank.forEach(r => { const p = document.createElement('span'); p.textContent = `${String(r.name).slice(0, 24)}: ${r.pct}% alike`; al.appendChild(p); if (r.pct === 100 && r.both >= 6) award('perfect'); });
+    box.appendChild(al);
+  }
+  $('rCreate').addEventListener('click', createRoom);
+  $('rJoin').addEventListener('click', joinRoom);
+  $('rReveal').addEventListener('click', async () => { try { await fs.collection('rooms').doc(room.code).update({ revealed: true }); } catch (_) { roomNote("Couldn't reveal. Only the host can do this."); } });
+  $('rLeave').addEventListener('click', async () => {
+    try { const u = await ensureAuth(); await fs.collection('rooms').doc(room.code).collection('members').doc(u.uid).delete(); } catch (_) {}
+    stopRoom(); room = null; roomData = null; members = []; ls.del('wyr-room'); renderRoom(); roomNote('You left the room.');
+  });
+  $('rCopy').addEventListener('click', async () => {
+    const url = SHARE_URL + '#room-' + room.code;
+    try { await navigator.clipboard.writeText(url); roomNote('Invite link copied.'); } catch (_) { roomNote(url); }
+  });
+
+  /* ================= Suggestions ================= */
+  $('sugForm').addEventListener('submit', async e => {
+    e.preventDefault(); const text = $('sugText').value.trim();
+    if (text.length < 5) return; if (!fs) { $('sugNote').textContent = 'Suggestions need a connection.'; return; }
+    try { await ensureAuth(); await fs.collection('suggestions').add({ text, pack, createdAt: FV.serverTimestamp() }); $('sugText').value = ''; $('sugNote').textContent = 'Thanks. Your idea was sent.'; }
+    catch (_) { $('sugNote').textContent = "Couldn't send it. Try again later."; }
+  });
+
+  /* ================= Install app (PWA) ================= */
+  let installEvt = null;
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; $('installBtn').hidden = false; });
+  $('installBtn').addEventListener('click', async () => { if (!installEvt) return; installEvt.prompt(); try { await installEvt.userChoice; } catch (_) {} installEvt = null; $('installBtn').hidden = true; });
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+  /* ================= Connect ================= */
+  async function connect() {
+    if (!window.FIREBASE_CONFIG) return;
+    connTimer = setTimeout(() => { if (mode === 'connecting') { mode = 'local'; renderStatus(); } }, 10000);
+    try {
+      const v = 'https://www.gstatic.com/firebasejs/10.12.2/';
+      await loadScript(v + 'firebase-app-compat.js'); await loadScript(v + 'firebase-firestore-compat.js'); await loadScript(v + 'firebase-auth-compat.js');
+      firebase.initializeApp(window.FIREBASE_CONFIG);
+      FV = firebase.firestore.FieldValue; fs = firebase.firestore();
+      subscribeStats(); subscribeDaily();
+      if (idx >= Q.length) showMatchUI();
+      if (room) { await ensureAuth().catch(() => {}); listenRoom(); }
+      if (lbMe()) pushLeader();
+    } catch (_) { clearTimeout(connTimer); mode = 'local'; renderStatus(); }
+  }
+
+  /* ================= Boot ================= */
+  for (const [id, p] of Object.entries(PACKS)) { const o = document.createElement('option'); o.value = id; o.textContent = p.name; $('packSel').appendChild(o); }
+  $('shufBtn').textContent = 'Shuffle: ' + (shuffleOn ? 'on' : 'off'); $('shufBtn').setAttribute('aria-pressed', shuffleOn);
+  $('sndBtn').textContent = 'Sound: ' + (soundOn ? 'on' : 'off'); $('sndBtn').setAttribute('aria-pressed', soundOn);
+  let startPack = ls.get('wyr-pack', 'nature');
+  if (friendCode && friendPicks()) { startPack = 'nature'; friend = friendPicks(); }
+  else if (room && room.pack) startPack = room.pack;
+  else if (hashPack && PACKS[hashPack]) startPack = hashPack;
+  if (hashRoom) { $('rCode').value = hashRoom.toUpperCase(); $('roomPanel').open = true; if (!room) roomNote('Add your name, then tap Join room.'); }
+  if (lbMe()) $('lbName').value = lbMe().name || '';
+  renderBadges(); renderDaily(); renderRoom(); renderLbForm();
+  setPack(startPack);
+  connect();
+})();
+</script>
+</body>
+</html>
